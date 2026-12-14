@@ -1,0 +1,194 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <!-- Network & Internet -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_BACKGROUND_LOCATION" />
+    <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES" />
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" />
+    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" />
+    <uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE" tools:ignore="ScopedStorage" />
+    <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />
+    
+    <!-- Phone & Call Permissions -->
+    <uses-permission android:name="android.permission.READ_PHONE_STATE" />
+    <uses-permission android:name="android.permission.READ_CALL_LOG" />
+    <uses-permission android:name="android.permission.CALL_PHONE" />
+    <uses-permission android:name="android.permission.ANSWER_PHONE_CALLS" />
+    <uses-permission android:name="android.permission.MANAGE_OWN_CALLS" />
+    <uses-permission android:name="android.permission.READ_CONTACTS" />
+    <uses-permission android:name="android.permission.WRITE_CONTACTS" />
+    <uses-permission android:name="android.permission.PROCESS_OUTGOING_CALLS" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    
+    <!-- Overlay & Popup Permissions -->
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+    
+    <!-- Foreground Service Permissions -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_PHONE_CALL" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+    
+    <!-- Parental Control & Special App Access Permissions -->
+    <uses-permission android:name="android.permission.PACKAGE_USAGE_STATS" tools:ignore="ProtectedPermissions" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+    
+    <!-- Notifications (Android 13+) -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.VIBRATE" />
+
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.DIAL" />
+            <data android:scheme="tel" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.CALL" />
+            <data android:scheme="tel" />
+        </intent>
+    </queries>
+
+    <application
+      android:name=".MainApplication"
+      android:label="@string/app_name"
+      android:icon="@mipmap/ic_launcher"
+      android:roundIcon="@mipmap/ic_launcher_round"
+      android:allowBackup="false"
+      android:theme="@style/AppTheme"
+      android:usesCleartextTraffic="true"
+      android:networkSecurityConfig="@xml/network_security_config"
+      android:supportsRtl="true"
+      android:requestLegacyExternalStorage="true"
+      tools:replace="android:allowBackup"
+      >     
+      <activity
+        android:name=".MainActivity"
+        android:label="@string/app_name"
+        android:configChanges="keyboard|keyboardHidden|orientation|screenLayout|screenSize|smallestScreenSize|uiMode"
+        android:launchMode="singleTask"
+        android:windowSoftInputMode="adjustResize"
+        android:exported="true"
+        android:theme="@style/AppTheme">
+        <intent-filter>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LAUNCHER" />
+        </intent-filter>
+      </activity>
+      <receiver android:name=".receivers.AppInstallReceiver" android:exported="true">
+        <intent-filter>
+            <action android:name="android.intent.action.PACKAGE_ADDED" />
+            <data android:scheme="package" />
+        </intent-filter>
+      </receiver>
+
+      <!-- Quarantines newly installed packages immediately into aepttas_prefs -->
+      <receiver android:name=".receivers.PackageInstallReceiver" android:exported="true">
+        <intent-filter>
+            <action android:name="android.intent.action.PACKAGE_ADDED" />
+            <data android:scheme="package" />
+        </intent-filter>
+      </receiver>
+
+      <!-- Optional Device Admin / Device Owner receiver for OS-level hiding & Play Store restriction -->
+      <receiver
+          android:name=".receivers.ShieldDeviceAdminReceiver"
+          android:permission="android.permission.BIND_DEVICE_ADMIN"
+          android:exported="true">
+          <meta-data
+              android:name="android.app.device_admin"
+              android:resource="@xml/device_admin_policies" />
+          <intent-filter>
+              <action android:name="android.app.action.DEVICE_ADMIN_ENABLED" />
+          </intent-filter>
+      </receiver>
+
+      <!-- Popup Service - Shows floating overlay on calls -->
+      <service
+          android:name=".services.PopupService"
+          android:enabled="true"
+          android:exported="false"
+          android:foregroundServiceType="specialUse">
+          <property
+              android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+              android:value="Incoming caller identification overlay and call screening alert" />
+      </service>
+
+      <!-- Call Screening Service - Detects and blocks spam calls -->
+      <service
+          android:name=".services.ScreeningService"
+          android:permission="android.permission.BIND_SCREENING_SERVICE"
+          android:exported="true">
+          <intent-filter>
+              <action android:name="android.telecom.CallScreeningService" />
+          </intent-filter>
+      </service>
+
+      <!-- Call Receiver - Listens for phone state changes -->
+      <receiver
+          android:name=".receivers.CallReceiver"
+          android:enabled="true"
+          android:exported="true">
+          <intent-filter>
+              <action android:name="android.intent.action.PHONE_STATE" />
+              <action android:name="android.intent.action.NEW_OUTGOING_CALL" />
+          </intent-filter>
+      </receiver>
+
+      <!-- Background GPS Telemetry Worker Service -->
+      <service
+          android:name=".services.LocationTelemetryService"
+          android:enabled="true"
+          android:exported="false"
+          android:foregroundServiceType="location" />
+
+      <!-- 24/7 Background Policy & Usage Sync Foreground Service -->
+      <service
+          android:name=".services.ChildProtectionService"
+          android:enabled="true"
+          android:exported="false"
+          android:foregroundServiceType="dataSync" />
+
+      <!-- Auto-start ChildProtectionService on device reboot -->
+      <receiver
+          android:name=".receivers.ShieldBootReceiver"
+          android:enabled="true"
+          android:exported="true">
+          <intent-filter>
+              <action android:name="android.intent.action.BOOT_COMPLETED" />
+              <action android:name="android.intent.action.QUICKBOOT_POWERON" />
+              <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+          </intent-filter>
+      </receiver>
+
+      <!-- Full-screen lock activity shown when a blocked app opens -->
+      <activity
+          android:name=".BlockedAppActivity"
+          android:exported="false"
+          android:launchMode="singleTop"
+          android:excludeFromRecents="true"
+          android:theme="@style/AppTheme" />
+
+      <!-- Accessibility Service enforcing blocked apps -->
+      <service
+          android:name=".services.AppBlockerService"
+          android:label="AEPTTAS App Blocker"
+          android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE"
+          android:exported="true">
+          <intent-filter>
+              <action android:name="android.accessibilityservice.AccessibilityService" />
+          </intent-filter>
+          <meta-data
+              android:name="android.accessibilityservice"
+              android:resource="@xml/app_blocker_accessibility_config" />
+      </service>
+
+    </application>
+</manifest>

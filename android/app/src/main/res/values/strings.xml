@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name">AepttasShield</string>
+    <string name="app_blocker_accessibility_description">Enforces parent-configured app restrictions and protects device safety policies in AEPTTAS Shield.</string>
+</resources>
