@@ -12,6 +12,7 @@ import {
 } from 'react-native';
 import Svg, { Circle, Rect, Line, G } from 'react-native-svg';
 import { useAppTheme } from '../contexts/ThemeContext';
+import { useLanguage } from '../contexts/LanguageContext';
 import { colors } from '../styles/theme';
 import { Icon } from '../components/Icon';
 import { useParentalControl } from '../hooks/useParentalControl';
@@ -55,6 +56,7 @@ const initialProfiles: any[] = [
 
 export const ChildDashboardScreen: React.FC<ChildDashboardScreenProps> = ({ onBack }) => {
   const { colors, mode, toggleTheme } = useAppTheme();
+  const { t } = useLanguage();
   const styles = React.useMemo(() => getStyles(colors), [colors]);
 
   const {
@@ -406,8 +408,8 @@ export const ChildDashboardScreen: React.FC<ChildDashboardScreenProps> = ({ onBa
           <Icon name="arrow-back" color={colors.text} size={20} />
         </TouchableOpacity>
         <View style={styles.headerTitleContainer}>
-          <Text style={styles.headerTitle}>Child Dashboard</Text>
-          <Text style={styles.headerSubtitle}>Manage and protect child devices</Text>
+          <Text style={styles.headerTitle}>{t('Child Dashboard')}</Text>
+          <Text style={styles.headerSubtitle}>{t('Manage and protect child devices')}</Text>
         </View>
       </View>
 
@@ -472,7 +474,7 @@ export const ChildDashboardScreen: React.FC<ChildDashboardScreenProps> = ({ onBa
                 style={[styles.tab, isSelected && styles.tabActive]}
                 onPress={() => setActiveTab(tab)}
               >
-                <Text style={[styles.tabText, isSelected && styles.tabTextActive]}>{tab}</Text>
+                <Text style={[styles.tabText, isSelected && styles.tabTextActive]}>{t(tab)}</Text>
               </TouchableOpacity>
             );
           })}
@@ -485,13 +487,13 @@ export const ChildDashboardScreen: React.FC<ChildDashboardScreenProps> = ({ onBa
           <View style={styles.sosBannerContent}>
             <Icon name="warning" color={colors.text} size={20} />
             <View style={styles.sosBannerTexts}>
-              <Text style={styles.sosBannerTitle}>EMERGENCY SOS RECEIVED!</Text>
+              <Text style={styles.sosBannerTitle}>{t('EMERGENCY SOS RECEIVED!')}</Text>
               <Text style={styles.sosBannerSub}>
                 Child {sosTriggeredBy} triggered panic alert. Coordinates shared.
               </Text>
             </View>
             <View style={styles.dismissBadge}>
-              <Text style={styles.dismissText}>DISMISS</Text>
+              <Text style={styles.dismissText}>{t('DISMISS')}</Text>
             </View>
           </View>
         </TouchableOpacity>
@@ -510,10 +512,10 @@ export const ChildDashboardScreen: React.FC<ChildDashboardScreenProps> = ({ onBa
                   </View>
                   <View style={{ flex: 1, marginLeft: 12 }}>
                     <Text style={{ color: colors.cyanAccent, fontSize: 15, fontWeight: 'bold' }}>
-                      Step 1: Link Child Device
+                      {t('Link Child Device')}
                     </Text>
                     <Text style={{ color: colors.textMuted, fontSize: 12, marginTop: 2 }}>
-                      Enter this 6-digit code on child's phone in Child Mode
+                      {t("Enter this 6-digit code on child's phone in Child Mode")}
                     </Text>
                   </View>
                 </View>
@@ -655,12 +657,12 @@ export const ChildDashboardScreen: React.FC<ChildDashboardScreenProps> = ({ onBa
               <View style={styles.statGridCard}>
                 <View style={styles.statCardHeader}>
                   <Icon name="notifications" color={colors.purpleAccent} size={20} />
-                  <Text style={styles.statCardTitle}>Notifications Today</Text>
+                  <Text style={styles.statCardTitle}>{t('Notifications Today')}</Text>
                 </View>
                 <Text style={styles.statCardValue}>
                   {isChildLinked ? (activeChild.notificationsToday ?? activeChild.notifications_today ?? 0) : 0}
                 </Text>
-                <Text style={styles.statCardSub}>Total Notifications</Text>
+                <Text style={styles.statCardSub}>{t('Total Notifications')}</Text>
               </View>
 
               {/* Card 4: Battery */}
@@ -671,7 +673,7 @@ export const ChildDashboardScreen: React.FC<ChildDashboardScreenProps> = ({ onBa
                     color={isChildLinked ? colors.greenSuccess : colors.textMuted}
                     size={20}
                   />
-                  <Text style={styles.statCardTitle}>Battery</Text>
+                  <Text style={styles.statCardTitle}>{t('Battery')}</Text>
                 </View>
                 <Text style={[styles.statCardValue, { color: isChildLinked && activeChild.batteryLevel != null ? colors.greenSuccess : colors.textMuted }]}>
                   {isChildLinked && activeChild.batteryLevel != null
@@ -685,7 +687,7 @@ export const ChildDashboardScreen: React.FC<ChildDashboardScreenProps> = ({ onBa
                     size={12}
                   />
                   <Text style={[styles.batterySubText, !isChildLinked && { color: colors.textMuted }]}>
-                    {isChildLinked ? (activeChild.isCharging ? 'Charging' : 'On Battery') : 'Disconnected'}
+                    {isChildLinked ? (activeChild.isCharging ? t('Charging') : t('On Battery')) : t('Disconnected')}
                   </Text>
                 </View>
               </View>
@@ -697,13 +699,13 @@ export const ChildDashboardScreen: React.FC<ChildDashboardScreenProps> = ({ onBa
                 <View style={{ flexDirection: 'row', alignItems: 'center' }}>
                   <Icon name="phonelink-setup" color={colors.cyanAccent} size={20} />
                   <Text style={{ color: colors.text, fontSize: 15, fontWeight: '700', marginLeft: 8 }}>
-                    Live Device Telemetry
+                    {t('Live Device Telemetry')}
                   </Text>
                 </View>
                 <View style={{ flexDirection: 'row', alignItems: 'center', backgroundColor: (isChildLinked ? colors.greenSuccess : colors.textMuted) + '20', paddingHorizontal: 8, paddingVertical: 4, borderRadius: 8 }}>
                   <View style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: isChildLinked ? colors.greenSuccess : colors.textMuted, marginRight: 6 }} />
                   <Text style={{ color: isChildLinked ? colors.greenSuccess : colors.textMuted, fontSize: 11, fontWeight: '700' }}>
-                    {isChildLinked ? 'Synced Live' : 'Disconnected'}
+                    {isChildLinked ? t('Synced Live') : t('Disconnected')}
                   </Text>
                 </View>
               </View>
@@ -712,7 +714,7 @@ export const ChildDashboardScreen: React.FC<ChildDashboardScreenProps> = ({ onBa
 
               <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between' }}>
                 <View style={{ width: '48%', marginBottom: 12 }}>
-                  <Text style={{ color: colors.textMuted, fontSize: 11 }}>CURRENT LOCATION</Text>
+                  <Text style={{ color: colors.textMuted, fontSize: 11 }}>{t('CURRENT LOCATION')}</Text>
                   <Text style={{ color: colors.text, fontSize: 13, fontWeight: '600', marginTop: 2 }}>
                     {isChildLinked
                       ? (location?.current_address || (location?.latitude && location?.longitude ? `${Number(location.latitude).toFixed(4)}°, ${Number(location.longitude).toFixed(4)}°` : '📍 Location active'))
@@ -721,35 +723,35 @@ export const ChildDashboardScreen: React.FC<ChildDashboardScreenProps> = ({ onBa
                 </View>
 
                 <View style={{ width: '48%', marginBottom: 12 }}>
-                  <Text style={{ color: colors.textMuted, fontSize: 11 }}>CHARGING STATUS</Text>
+                  <Text style={{ color: colors.textMuted, fontSize: 11 }}>{t('CHARGING STATUS')}</Text>
                   <Text style={{ color: isChildLinked ? colors.greenSuccess : colors.textMuted, fontSize: 13, fontWeight: '600', marginTop: 2 }}>
                     {isChildLinked ? (activeChild.isCharging ? '⚡ Charging (Plugged In)' : '🔋 On Battery') : '⚪ Not Connected'}
                   </Text>
                 </View>
 
                 <View style={{ width: '48%', marginBottom: 12 }}>
-                  <Text style={{ color: colors.textMuted, fontSize: 11 }}>SECURITY STATUS</Text>
+                  <Text style={{ color: colors.textMuted, fontSize: 11 }}>{t('SECURITY STATUS')}</Text>
                   <Text style={{ color: isChildLinked ? colors.cyanAccent : colors.textMuted, fontSize: 13, fontWeight: '600', marginTop: 2 }}>
                     {isChildLinked ? '🛡️ Protected (Secure)' : '⚠️ Unlinked'}
                   </Text>
                 </View>
 
                 <View style={{ width: '48%', marginBottom: 12 }}>
-                  <Text style={{ color: colors.textMuted, fontSize: 11 }}>DEVICE HEALTH</Text>
+                  <Text style={{ color: colors.textMuted, fontSize: 11 }}>{t('DEVICE HEALTH')}</Text>
                   <Text style={{ color: isChildLinked ? colors.purpleAccent : colors.textMuted, fontSize: 13, fontWeight: '600', marginTop: 2 }}>
                     {isChildLinked ? '💚 Optimal (Connected)' : '⚪ No Device Linked'}
                   </Text>
                 </View>
 
                 <View style={{ width: '48%' }}>
-                  <Text style={{ color: colors.textMuted, fontSize: 11 }}>SOS STATUS</Text>
+                  <Text style={{ color: colors.textMuted, fontSize: 11 }}>{t('SOS STATUS')}</Text>
                   <Text style={{ color: !isChildLinked ? colors.textMuted : (sosActive ? colors.redDanger : colors.greenSuccess), fontSize: 13, fontWeight: '600', marginTop: 2 }}>
                     {!isChildLinked ? '⚪ Inactive' : (sosActive ? '🚨 Panic Alert Active' : '✅ Normal - Safe')}
                   </Text>
                 </View>
 
                 <View style={{ width: '48%' }}>
-                  <Text style={{ color: colors.textMuted, fontSize: 11 }}>LAST SYNCHRONIZATION</Text>
+                  <Text style={{ color: colors.textMuted, fontSize: 11 }}>{t('LAST SYNCHRONIZATION')}</Text>
                   <Text style={{ color: colors.textMuted, fontSize: 13, fontWeight: '600', marginTop: 2 }}>
                     {isChildLinked ? '⏱️ Just now (Real-time)' : '⏱️ Not synced'}
                   </Text>
@@ -791,8 +793,8 @@ export const ChildDashboardScreen: React.FC<ChildDashboardScreenProps> = ({ onBa
         {activeTab === 'Limits' && (
           <View style={{ width: '100%' }}>
             <View style={styles.settingCard}>
-              <Text style={styles.settingTitle}>Daily Screen Time Limit</Text>
-              <Text style={styles.settingSub}>Set total minutes/hours allowed per day</Text>
+              <Text style={styles.settingTitle}>{t('Daily Screen Time Limit')}</Text>
+              <Text style={styles.settingSub}>{t('Set total minutes/hours allowed per day')}</Text>
 
               <View style={styles.limitValueRow}>
                 <Text style={styles.limitBoundary}>0h</Text>
@@ -833,8 +835,8 @@ export const ChildDashboardScreen: React.FC<ChildDashboardScreenProps> = ({ onBa
             <View style={[styles.settingCard, { marginTop: 16 }]}>
               <View style={styles.switchRow}>
                 <View style={{ flex: 1 }}>
-                  <Text style={styles.settingTitle}>Schedule Bedtime Off-Hours</Text>
-                  <Text style={styles.settingSub}>Automatically locks device at night</Text>
+                  <Text style={styles.settingTitle}>{t('Schedule Bedtime Off-Hours')}</Text>
+                  <Text style={styles.settingSub}>{t('Automatically locks device at night')}</Text>
                 </View>
                 <Switch
                   value={true}
@@ -849,7 +851,7 @@ export const ChildDashboardScreen: React.FC<ChildDashboardScreenProps> = ({ onBa
                 <View style={styles.scheduleLeft}>
                   <Icon name="bedtime" color={colors.purpleAccent} size={22} />
                   <View style={styles.scheduleTexts}>
-                    <Text style={styles.scheduleTitle}>Bedtime Lock Time</Text>
+                    <Text style={styles.scheduleTitle}>{t('Bedtime Lock Time')}</Text>
                     <Text style={styles.scheduleTime}>Everyday 21:00 to 07:00</Text>
                   </View>
                 </View>
@@ -862,7 +864,7 @@ export const ChildDashboardScreen: React.FC<ChildDashboardScreenProps> = ({ onBa
                 <View style={styles.scheduleLeft}>
                   <Icon name="school" color={colors.cyanAccent} size={22} />
                   <View style={styles.scheduleTexts}>
-                    <Text style={styles.scheduleTitle}>School Hour Block</Text>
+                    <Text style={styles.scheduleTitle}>{t('School Hour Block')}</Text>
                     <Text style={styles.scheduleTime}>Mon-Fri 08:30 to 14:30</Text>
                   </View>
                 </View>
@@ -878,7 +880,7 @@ export const ChildDashboardScreen: React.FC<ChildDashboardScreenProps> = ({ onBa
 
         {activeTab === 'Apps' && (
           <View style={{ width: '100%' }}>
-            <Text style={styles.blockSectionTitle}>App Restriction Policies</Text>
+            <Text style={styles.blockSectionTitle}>{t('App Restriction Policies')}</Text>
             {apps.map(app => {
               const isBlocked = app.is_blocked;
               return (
@@ -915,7 +917,7 @@ export const ChildDashboardScreen: React.FC<ChildDashboardScreenProps> = ({ onBa
 
         {activeTab === 'Filter' && (
           <View style={{ width: '100%' }}>
-            <Text style={styles.blockSectionTitle}>Content Category Filter</Text>
+            <Text style={styles.blockSectionTitle}>{t('Content Category Filter')}</Text>
             {Object.keys(blockedCategories).map(category => {
               const isBlocked = blockedCategories[category];
               return (
@@ -948,22 +950,22 @@ export const ChildDashboardScreen: React.FC<ChildDashboardScreenProps> = ({ onBa
               );
             })}
 
-            <Text style={[styles.blockSectionTitle, { marginTop: 24 }]}>Custom Domain Filter</Text>
+            <Text style={[styles.blockSectionTitle, { marginTop: 24 }]}>{t('Custom Domain Filter')}</Text>
             <View style={styles.settingCard}>
-              <Text style={styles.settingTitle}>Website Domain Filter</Text>
-              <Text style={styles.settingSub}>Block inappropriate or unwanted web content</Text>
+              <Text style={styles.settingTitle}>{t('Website Domain Filter')}</Text>
+              <Text style={styles.settingSub}>{t('Block inappropriate or unwanted web content')}</Text>
 
               <View style={styles.addUrlRow}>
                 <TextInput
                   style={styles.urlInput}
-                  placeholder="Enter domain (e.g. facebook.com)"
+                  placeholder={t('Enter domain (e.g. facebook.com)')}
                   placeholderTextColor={colors.textMuted}
                   value={customUrlInput}
                   onChangeText={setCustomUrlInput}
                   autoCapitalize="none"
                 />
                 <TouchableOpacity style={styles.addUrlBtn} onPress={handleAddUrl}>
-                  <Text style={styles.addUrlBtnText}>Add</Text>
+                  <Text style={styles.addUrlBtnText}>{t('Add')}</Text>
                 </TouchableOpacity>
               </View>
             </View>
@@ -986,8 +988,8 @@ export const ChildDashboardScreen: React.FC<ChildDashboardScreenProps> = ({ onBa
             <View style={styles.settingCard}>
               <View style={styles.switchRow}>
                 <View style={{ flex: 1 }}>
-                  <Text style={styles.settingTitle}>Enable Location Tracking</Text>
-                  <Text style={styles.settingSub}>Track child's device location and enforce safe zone</Text>
+                  <Text style={styles.settingTitle}>{t('Enable Location Tracking')}</Text>
+                  <Text style={styles.settingSub}>{t("Track child's device location and enforce safe zone")}</Text>
                 </View>
                 <Switch
                   value={locationTrackingEnabled}
@@ -1095,7 +1097,7 @@ export const ChildDashboardScreen: React.FC<ChildDashboardScreenProps> = ({ onBa
               )}
             </View>
 
-            <Text style={styles.blockSectionTitle}>Recent Blocked Activities</Text>
+            <Text style={styles.blockSectionTitle}>{t('Recent Blocked Activities')}</Text>
             {blockedUrls.length > 0 ? (
               blockedUrls.map((url, idx) => (
                 <View key={url} style={[styles.activityAlert, idx > 0 && { marginTop: 8 }]}>
@@ -1120,9 +1122,9 @@ export const ChildDashboardScreen: React.FC<ChildDashboardScreenProps> = ({ onBa
         {activeTab === 'Alerts' && (
           <View style={{ width: '100%' }}>
             <View style={styles.alertsCard}>
-              <Text style={styles.alertsCardTitle}>Notification Preferences</Text>
+              <Text style={styles.alertsCardTitle}>{t('Notification Preferences')}</Text>
               <Text style={styles.alertsCardSub}>
-                Receive alerts when your child visits restricted sites or leaves the safe zone.
+                {t('Receive alerts when your child visits restricted sites or leaves the safe zone.')}
               </Text>
 
               {/* Email Alerts Section */}
@@ -1130,7 +1132,7 @@ export const ChildDashboardScreen: React.FC<ChildDashboardScreenProps> = ({ onBa
                 <View style={styles.alertOptionHeader}>
                   <View style={styles.alertIconRow}>
                     <Icon name="email" color={colors.cyanAccent} size={22} />
-                    <Text style={styles.alertOptionTitle}>Email Alerts</Text>
+                    <Text style={styles.alertOptionTitle}>{t('Email Alerts')}</Text>
                   </View>
                   <Switch
                     value={emailAlertsEnabled}
@@ -1139,11 +1141,11 @@ export const ChildDashboardScreen: React.FC<ChildDashboardScreenProps> = ({ onBa
                   />
                 </View>
                 <Text style={styles.alertOptionSub}>
-                  Send notifications to your registered email
+                  {t('Send notifications to your registered email')}
                 </Text>
                 <TextInput
                   style={styles.alertsInput}
-                  placeholder="Enter parent's email address"
+                  placeholder={t("Enter parent's email address")}
                   placeholderTextColor={colors.textMuted}
                   value={demoEmail}
                   onChangeText={setDemoEmail}
@@ -1159,7 +1161,7 @@ export const ChildDashboardScreen: React.FC<ChildDashboardScreenProps> = ({ onBa
                 <View style={styles.alertOptionHeader}>
                   <View style={styles.alertIconRow}>
                     <Icon name="phone" color={colors.purpleAccent} size={22} />
-                    <Text style={styles.alertOptionTitle}>SMS / Phone Alerts</Text>
+                    <Text style={styles.alertOptionTitle}>{t('SMS / Phone Alerts')}</Text>
                   </View>
                   <Switch
                     value={smsAlertsEnabled}

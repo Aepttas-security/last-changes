@@ -19,6 +19,7 @@ import {
 import LinearGradient from 'react-native-linear-gradient';
 import Svg, { Circle, Path, G, Rect } from 'react-native-svg';
 import { useAppTheme } from '../contexts/ThemeContext';
+import { useLanguage } from '../contexts/LanguageContext';
 import { colors } from '../styles/theme';
 import { Icon } from '../components/Icon';
 import { useCallerIntelligence } from '../hooks/useCallerIntelligence';
@@ -168,6 +169,7 @@ interface CallerIntelligenceScreenProps {
 
 export const CallerIntelligenceScreen: React.FC<CallerIntelligenceScreenProps> = ({ onBack }) => {
   const { colors, mode } = useAppTheme();
+  const { t } = useLanguage();
   const styles = useMemo(() => getStyles(colors, mode), [colors, mode]);
 
   const {
@@ -546,8 +548,8 @@ export const CallerIntelligenceScreen: React.FC<CallerIntelligenceScreenProps> =
             <Icon name="arrow-back" color={colors.text} size={20} />
           </TouchableOpacity>
           <View style={styles.headerTitleContainer}>
-            <Text style={styles.headerTitle}>Caller Intelligence</Text>
-            <Text style={styles.headerSubtitle}>Real-Time Call Shield & Spam Analysis Hub</Text>
+            <Text style={styles.headerTitle}>{t('Caller Intelligence')}</Text>
+            <Text style={styles.headerSubtitle}>{t('Real-Time Call Shield & Spam Analysis Hub')}</Text>
           </View>
         </View>
 
@@ -571,7 +573,7 @@ export const CallerIntelligenceScreen: React.FC<CallerIntelligenceScreenProps> =
                   onPress={() => setActiveTab(idx)}
                 >
                   <Text style={[styles.tabBtnText, isSelected && styles.tabBtnTextActive]}>
-                    {label}
+                    {t(label)}
                   </Text>
                 </TouchableOpacity>
               );
@@ -588,13 +590,13 @@ export const CallerIntelligenceScreen: React.FC<CallerIntelligenceScreenProps> =
               {!hasOverlayPermission && (
                 <View style={styles.overlayBanner}>
                   <View style={{ flex: 1 }}>
-                    <Text style={styles.overlayBannerTitle}>Enable Floating Caller Shield</Text>
+                    <Text style={styles.overlayBannerTitle}>{t('Enable Floating Caller Shield')}</Text>
                     <Text style={styles.overlayBannerSub}>
-                      Allow "Display over other apps" so caller ID popups automatically appear over WhatsApp, YouTube, and the Phone dialer.
+                      {t('Allow "Display over other apps" so caller ID popups automatically appear over WhatsApp, YouTube, and the Phone dialer.')}
                     </Text>
                   </View>
                   <TouchableOpacity style={styles.overlayGrantBtn} onPress={handleRequestOverlay}>
-                    <Text style={styles.overlayGrantBtnText}>Grant</Text>
+                    <Text style={styles.overlayGrantBtnText}>{t('Grant')}</Text>
                   </TouchableOpacity>
                 </View>
               )}
@@ -603,13 +605,13 @@ export const CallerIntelligenceScreen: React.FC<CallerIntelligenceScreenProps> =
               {!hasScreeningRole && (
                 <View style={styles.overlayBanner}>
                   <View style={{ flex: 1 }}>
-                    <Text style={styles.overlayBannerTitle}>Enable Call Blocking & Screening</Text>
+                    <Text style={styles.overlayBannerTitle}>{t('Enable Call Blocking & Screening')}</Text>
                     <Text style={styles.overlayBannerSub}>
-                      Set Aepttas Shield as your Caller ID & spam app so blocked numbers are automatically rejected before ringing.
+                      {t('Set Aepttas Shield as your Caller ID & spam app so blocked numbers are automatically rejected before ringing.')}
                     </Text>
                   </View>
                   <TouchableOpacity style={styles.overlayGrantBtn} onPress={handleRequestScreeningRole}>
-                    <Text style={styles.overlayGrantBtnText}>Enable</Text>
+                    <Text style={styles.overlayGrantBtnText}>{t('Enable')}</Text>
                   </TouchableOpacity>
                 </View>
               )}
@@ -645,12 +647,12 @@ export const CallerIntelligenceScreen: React.FC<CallerIntelligenceScreenProps> =
                     </Svg>
                     <View style={styles.gaugeTextWrapper}>
                       <Text style={[styles.gaugePct, { color: gaugeColor }]}>{dynamicSecurityScore}%</Text>
-                      <Text style={styles.gaugeLabel}>Secure</Text>
+                      <Text style={styles.gaugeLabel}>{t('Secure')}</Text>
                     </View>
                   </View>
 
                   <View style={styles.gaugeInfo}>
-                    <Text style={styles.gaugeInfoTitle}>Caller Security Score</Text>
+                    <Text style={styles.gaugeInfoTitle}>{t('Caller Security Score')}</Text>
                     <Text style={styles.gaugeInfoSub}>
                       {dynamicSecurityScore >= 80
                         ? 'Shield is actively filtering unknown incoming calls.'
@@ -697,17 +699,17 @@ export const CallerIntelligenceScreen: React.FC<CallerIntelligenceScreenProps> =
               {/* Call Stats Grid (Pure Real Metrics - No Fake Offsets) */}
               <View style={styles.statsRow}>
                 <View style={styles.statWidget}>
-                  <Text style={styles.statWidgetLabel}>Device Calls</Text>
+                  <Text style={styles.statWidgetLabel}>{t('Device Calls')}</Text>
                   <Text style={styles.statWidgetValue}>{totalCallsCount}</Text>
                 </View>
                 <View style={[styles.statWidget, { borderColor: colors.orangeWarning + '55' }]}>
-                  <Text style={styles.statWidgetLabel}>Spam Calls</Text>
+                  <Text style={styles.statWidgetLabel}>{t('Spam Calls')}</Text>
                   <Text style={[styles.statWidgetValue, { color: colors.orangeWarning }]}>
                     {spamCalls.length}
                   </Text>
                 </View>
                 <View style={[styles.statWidget, { borderColor: colors.redDanger + '55' }]}>
-                  <Text style={styles.statWidgetLabel}>Blocked Calls</Text>
+                  <Text style={styles.statWidgetLabel}>{t('Blocked Calls')}</Text>
                   <Text style={[styles.statWidgetValue, { color: colors.redDanger }]}>
                     {blockedNumbers.length}
                   </Text>
@@ -718,12 +720,12 @@ export const CallerIntelligenceScreen: React.FC<CallerIntelligenceScreenProps> =
               <View style={{ marginTop: 20 }}>
                 <View style={styles.alertHeaderRow}>
                   <Text style={styles.sectionTitle}>
-                    RECENT SECURITY ALERTS ({securityAlerts.length})
+                    {t('RECENT SECURITY ALERTS')} ({securityAlerts.length})
                   </Text>
                   {securityAlerts.length > 1 && (
                     <TouchableOpacity onPress={() => setShowAllAlerts(!showAllAlerts)}>
                       <Text style={styles.showMoreLink}>
-                        {showAllAlerts ? 'Show Slide View' : 'View All'}
+                        {showAllAlerts ? t('Show Slide View') : t('View All')}
                       </Text>
                     </TouchableOpacity>
                   )}
@@ -733,8 +735,8 @@ export const CallerIntelligenceScreen: React.FC<CallerIntelligenceScreenProps> =
                   <View style={styles.emptyAlertsCard}>
                     <Icon name="check-circle" color="#00E676" size={24} />
                     <View style={{ marginLeft: 12 }}>
-                      <Text style={styles.emptyAlertsTitle}>All Clear — Zero Active Threats</Text>
-                      <Text style={styles.emptyAlertsSub}>Incoming telephony calls are fully protected.</Text>
+                      <Text style={styles.emptyAlertsTitle}>{t('All Clear — Zero Active Threats')}</Text>
+                      <Text style={styles.emptyAlertsSub}>{t('Incoming telephony calls are fully protected.')}</Text>
                     </View>
                   </View>
                 ) : showAllAlerts ? (
@@ -1332,7 +1334,7 @@ export const CallerIntelligenceScreen: React.FC<CallerIntelligenceScreenProps> =
               <View style={styles.scamSearchRow}>
                 <TextInput
                   style={styles.scamSearchInput}
-                  placeholder="Search scam patterns (e.g. Digital Arrest, OTP, Courier)..."
+                  placeholder={t('Search scam patterns (e.g. Digital Arrest, OTP, Courier)...')}
                   placeholderTextColor={colors.textMuted}
                   value={scamSearchQuery}
                   onChangeText={setScamSearchQuery}
@@ -1406,16 +1408,16 @@ export const CallerIntelligenceScreen: React.FC<CallerIntelligenceScreenProps> =
               <View style={styles.settingCard}>
                 <View style={styles.switchRow}>
                   <View style={{ flex: 1 }}>
-                    <Text style={styles.settingTitle}>Auto-Block High-Risk Calls</Text>
-                    <Text style={styles.settingSub}>Silently terminate known fraud and scam senders</Text>
+                    <Text style={styles.settingTitle}>{t('Auto-Block High-Risk Calls')}</Text>
+                    <Text style={styles.settingSub}>{t('Silently terminate known fraud and scam senders')}</Text>
                   </View>
                   <Switch value={autoBlockEnabled} onValueChange={toggleAutoBlock} trackColor={{ true: colors.purpleAccent }} />
                 </View>
 
                 <View style={[styles.switchRow, { marginTop: 20 }]}>
                   <View style={{ flex: 1 }}>
-                    <Text style={styles.settingTitle}>Spam Alert Notifications</Text>
-                    <Text style={styles.settingSub}>Display floating warning banners for risk callers</Text>
+                    <Text style={styles.settingTitle}>{t('Spam Alert Notifications')}</Text>
+                    <Text style={styles.settingSub}>{t('Display floating warning banners for risk callers')}</Text>
                   </View>
                   <Switch value={notificationsEnabled} onValueChange={toggleNotifications} trackColor={{ true: colors.purpleAccent }} />
                 </View>
@@ -1425,8 +1427,8 @@ export const CallerIntelligenceScreen: React.FC<CallerIntelligenceScreenProps> =
                 {/* Floating Overlay Permission Toggle */}
                 <View style={styles.switchRow}>
                   <View style={{ flex: 1 }}>
-                    <Text style={styles.settingTitle}>Display Over Other Apps</Text>
-                    <Text style={styles.settingSub}>Enables floating caller ID outside the app</Text>
+                    <Text style={styles.settingTitle}>{t('Display Over Other Apps')}</Text>
+                    <Text style={styles.settingSub}>{t('Enables floating caller ID outside the app')}</Text>
                   </View>
                   <TouchableOpacity
                     style={[
@@ -1436,7 +1438,7 @@ export const CallerIntelligenceScreen: React.FC<CallerIntelligenceScreenProps> =
                     onPress={handleRequestOverlay}
                   >
                     <Text style={[styles.grantBtnSmallText, hasOverlayPermission && { color: '#10b981' }]}>
-                      {hasOverlayPermission ? 'Granted' : 'Enable'}
+                      {hasOverlayPermission ? t('Granted') : t('Enable')}
                     </Text>
                   </TouchableOpacity>
                 </View>
@@ -1446,8 +1448,8 @@ export const CallerIntelligenceScreen: React.FC<CallerIntelligenceScreenProps> =
                 {/* Call Screening Role Toggle */}
                 <View style={styles.switchRow}>
                   <View style={{ flex: 1 }}>
-                    <Text style={styles.settingTitle}>Caller ID & Call Blocking Role</Text>
-                    <Text style={styles.settingSub}>Allows instant rejection of blocked & spam calls</Text>
+                    <Text style={styles.settingTitle}>{t('Caller ID & Call Blocking Role')}</Text>
+                    <Text style={styles.settingSub}>{t('Allows instant rejection of blocked & spam calls')}</Text>
                   </View>
                   <TouchableOpacity
                     style={[
@@ -1457,7 +1459,7 @@ export const CallerIntelligenceScreen: React.FC<CallerIntelligenceScreenProps> =
                     onPress={handleRequestScreeningRole}
                   >
                     <Text style={[styles.grantBtnSmallText, hasScreeningRole && { color: '#10b981' }]}>
-                      {hasScreeningRole ? 'Active' : 'Enable'}
+                      {hasScreeningRole ? t('Active') : t('Enable')}
                     </Text>
                   </TouchableOpacity>
                 </View>

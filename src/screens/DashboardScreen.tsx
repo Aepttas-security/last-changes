@@ -13,12 +13,26 @@ import {
   Switch,
   Alert,
   Image,
+  Linking,
+  ActivityIndicator,
 } from 'react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import LinearGradient from 'react-native-linear-gradient';
 import Svg, { Circle, Line, Path, Defs, LinearGradient as SvgLinearGradient, Stop } from 'react-native-svg';
 import { useAppTheme } from '../contexts/ThemeContext';
+import { useLanguage, SUPPORTED_LANGUAGES } from '../contexts/LanguageContext';
 import { colors } from '../styles/theme';
 import { Icon } from '../components/Icon';
+import {
+  BILLING_PLANS,
+  BillingCycle,
+  BillingOrder,
+  BillingPlanId,
+  changePassword,
+  AuthError,
+  createBillingOrder,
+  fetchBillingOrders,
+} from '../data/authRepository';
 
 import { Storage } from '../utils/storage';
 import { useApkScanner } from '../hooks/useApkScanner';
@@ -41,6 +55,7 @@ interface DashboardScreenProps {
 
 const ConsoleScreenView: React.FC<{ onBack: () => void }> = ({ onBack }) => {
   const { colors } = useAppTheme();
+  const { t } = useLanguage();
   const [logs, setLogs] = useState<string[]>([
     `[${new Date().toLocaleTimeString()}] [INFO] Core daemon initialized.`,
     `[${new Date().toLocaleTimeString()}] [SUCCESS] Local token storage verified.`,
@@ -81,7 +96,7 @@ const ConsoleScreenView: React.FC<{ onBack: () => void }> = ({ onBack }) => {
           <Icon name="arrow-back" color={colors.text} size={24} />
         </TouchableOpacity>
         <Text style={{ fontSize: 20, fontWeight: 'bold', color: colors.text, fontFamily: 'monospace' }}>
-          Diagnostic Console
+          {t('Diagnostic Console')}
         </Text>
       </View>
 
@@ -119,7 +134,7 @@ const ConsoleScreenView: React.FC<{ onBack: () => void }> = ({ onBack }) => {
           }}
         >
           <Icon name="dns" color={colors.cyanAccent} size={16} />
-          <Text style={{ color: '#fff', marginLeft: 6, fontWeight: 'bold', fontSize: 13 }}>Ping DB</Text>
+          <Text style={{ color: '#fff', marginLeft: 6, fontWeight: 'bold', fontSize: 13 }}>{t('Ping DB')}</Text>
         </TouchableOpacity>
 
         <TouchableOpacity
@@ -138,7 +153,7 @@ const ConsoleScreenView: React.FC<{ onBack: () => void }> = ({ onBack }) => {
           }}
         >
           <Icon name="check-circle" color={colors.purpleAccent} size={16} />
-          <Text style={{ color: '#fff', marginLeft: 6, fontWeight: 'bold', fontSize: 13 }}>Audit System</Text>
+          <Text style={{ color: '#fff', marginLeft: 6, fontWeight: 'bold', fontSize: 13 }}>{t('Audit System')}</Text>
         </TouchableOpacity>
 
         <TouchableOpacity
@@ -163,6 +178,7 @@ const ConsoleScreenView: React.FC<{ onBack: () => void }> = ({ onBack }) => {
 
 const ReportsScreenView: React.FC<{ onBack: () => void }> = ({ onBack }) => {
   const { colors } = useAppTheme();
+  const { t } = useLanguage();
   return (
     <ScrollView style={{ flex: 1, padding: 16, backgroundColor: colors.background }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 20 }}>
@@ -170,7 +186,7 @@ const ReportsScreenView: React.FC<{ onBack: () => void }> = ({ onBack }) => {
           <Icon name="arrow-back" color={colors.text} size={24} />
         </TouchableOpacity>
         <Text style={{ fontSize: 20, fontWeight: 'bold', color: colors.text }}>
-          Security Reports
+          {t('Security Reports')}
         </Text>
       </View>
 
@@ -180,29 +196,29 @@ const ReportsScreenView: React.FC<{ onBack: () => void }> = ({ onBack }) => {
         end={{ x: 1, y: 1 }}
         style={{ borderRadius: 16, padding: 20, marginBottom: 20 }}
       >
-        <Text style={{ color: '#fff', fontSize: 14, opacity: 0.8 }}>Overall Protection Rating</Text>
-        <Text style={{ color: '#fff', fontSize: 32, fontWeight: 'bold', marginVertical: 6 }}>Excellent (98%)</Text>
-        <Text style={{ color: '#fff', fontSize: 12, opacity: 0.9 }}>Your device status has been optimal for 7 consecutive days.</Text>
+        <Text style={{ color: '#fff', fontSize: 14, opacity: 0.8 }}>{t('Overall Protection Rating')}</Text>
+        <Text style={{ color: '#fff', fontSize: 32, fontWeight: 'bold', marginVertical: 6 }}>{t('Excellent (98%)')}</Text>
+        <Text style={{ color: '#fff', fontSize: 12, opacity: 0.9 }}>{t('Your device status has been optimal for 7 consecutive days.')}</Text>
       </LinearGradient>
 
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginBottom: 20 }}>
         <View style={{ flex: 1, backgroundColor: colors.cardBackground, borderWidth: 1, borderColor: colors.border, borderRadius: 12, padding: 16, marginRight: 10 }}>
           <Icon name="shield" color={colors.purpleAccent} size={24} />
           <Text style={{ color: colors.text, fontSize: 18, fontWeight: 'bold', marginTop: 8 }}>0</Text>
-          <Text style={{ color: colors.textMuted, fontSize: 12, marginTop: 2 }}>Threats Found</Text>
+          <Text style={{ color: colors.textMuted, fontSize: 12, marginTop: 2 }}>{t('Threats Found')}</Text>
         </View>
         <View style={{ flex: 1, backgroundColor: colors.cardBackground, borderWidth: 1, borderColor: colors.border, borderRadius: 12, padding: 16, marginLeft: 10 }}>
           <Icon name="call" color={colors.cyanAccent} size={24} />
           <Text style={{ color: colors.text, fontSize: 18, fontWeight: 'bold', marginTop: 8 }}>24</Text>
-          <Text style={{ color: colors.textMuted, fontSize: 12, marginTop: 2 }}>Callers Screened</Text>
+          <Text style={{ color: colors.textMuted, fontSize: 12, marginTop: 2 }}>{t('Callers Screened')}</Text>
         </View>
       </View>
 
-      <Text style={{ fontSize: 16, fontWeight: 'bold', color: colors.text, marginBottom: 12 }}>Recent Activity Log</Text>
+      <Text style={{ fontSize: 16, fontWeight: 'bold', color: colors.text, marginBottom: 12 }}>{t('Recent Activity Log')}</Text>
       {[
-        { title: 'Automatic Malware Scan Completed', time: 'Today', desc: 'Scanned installed apps. Device is secure.', icon: 'check-circle', color: '#10b981' },
-        { title: 'Vulnerabilities Detection Active', time: 'Active', desc: 'Scanning installed packages for known vulnerabilities.', icon: 'verified-user', color: '#10b981' },
-        { title: 'Parental Controls Active', time: 'Live Protection', desc: 'Real-time telemetry and supervision online.', icon: 'sync', color: '#8b5cf6' }
+        { title: t('Automatic Malware Scan Completed'), time: t('Today'), desc: t('Scanned installed apps. Device is secure.'), icon: 'check-circle', color: '#10b981' },
+        { title: t('Vulnerabilities Detection Active'), time: t('Active'), desc: t('Scanning installed packages for known vulnerabilities.'), icon: 'verified-user', color: '#10b981' },
+        { title: t('Parental Controls Active'), time: t('Live Protection'), desc: t('Real-time telemetry and supervision online.'), icon: 'sync', color: '#8b5cf6' }
       ].map((item, index) => (
         <View key={index} style={{ flexDirection: 'row', backgroundColor: colors.cardBackground, borderWidth: 1, borderColor: colors.border, borderRadius: 12, padding: 16, marginBottom: 12 }}>
           <View style={{ backgroundColor: item.color + '20', borderRadius: 8, padding: 8, alignSelf: 'flex-start', marginRight: 12 }}>
@@ -222,6 +238,7 @@ const ReportsScreenView: React.FC<{ onBack: () => void }> = ({ onBack }) => {
 
 const MoreScreenView: React.FC<{ onBack: () => void; onSignOut: () => void }> = ({ onBack, onSignOut }) => {
   const { colors, mode, toggleTheme } = useAppTheme();
+  const { t } = useLanguage();
   return (
     <ScrollView style={{ flex: 1, padding: 16, backgroundColor: colors.background }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 20 }}>
@@ -229,7 +246,7 @@ const MoreScreenView: React.FC<{ onBack: () => void; onSignOut: () => void }> = 
           <Icon name="arrow-back" color={colors.text} size={24} />
         </TouchableOpacity>
         <Text style={{ fontSize: 20, fontWeight: 'bold', color: colors.text }}>
-          More Utilities
+          {t('More Utilities')}
         </Text>
       </View>
 
@@ -237,10 +254,10 @@ const MoreScreenView: React.FC<{ onBack: () => void; onSignOut: () => void }> = 
         <TouchableOpacity onPress={toggleTheme} style={{ flexDirection: 'row', alignItems: 'center', padding: 16, justifyContent: 'space-between' }}>
           <View style={{ flexDirection: 'row', alignItems: 'center' }}>
             <Icon name="dark-mode" color={colors.purpleAccent} size={22} />
-            <Text style={{ color: colors.text, fontSize: 14, fontWeight: '600', marginLeft: 12 }}>Dark Mode</Text>
+            <Text style={{ color: colors.text, fontSize: 14, fontWeight: '600', marginLeft: 12 }}>{t('Dark Mode')}</Text>
           </View>
           <Text style={{ color: colors.purpleAccent, fontSize: 12, fontWeight: 'bold' }}>
-            {mode === 'dark' ? 'ENABLED' : 'DISABLED'}
+            {mode === 'dark' ? t('ENABLED') : t('DISABLED')}
           </Text>
         </TouchableOpacity>
 
@@ -249,7 +266,7 @@ const MoreScreenView: React.FC<{ onBack: () => void; onSignOut: () => void }> = 
         <View style={{ flexDirection: 'row', alignItems: 'center', padding: 16, justifyContent: 'space-between' }}>
           <View style={{ flexDirection: 'row', alignItems: 'center' }}>
             <Icon name="info" color={colors.textMuted} size={22} />
-            <Text style={{ color: colors.text, fontSize: 14, fontWeight: '600', marginLeft: 12 }}>App Version</Text>
+            <Text style={{ color: colors.text, fontSize: 14, fontWeight: '600', marginLeft: 12 }}>{t('App Version')}</Text>
           </View>
           <Text style={{ color: colors.textMuted, fontSize: 12 }}>
             v2.0.4
@@ -272,7 +289,7 @@ const MoreScreenView: React.FC<{ onBack: () => void; onSignOut: () => void }> = 
         }}
       >
         <Icon name="logout" color="#ef4444" size={20} />
-        <Text style={{ color: '#ef4444', fontWeight: 'bold', fontSize: 14, marginLeft: 8 }}>Sign Out Session</Text>
+        <Text style={{ color: '#ef4444', fontWeight: 'bold', fontSize: 14, marginLeft: 8 }}>{t('Sign Out Session')}</Text>
       </TouchableOpacity>
       <View style={{ height: 100 }} />
     </ScrollView>
@@ -289,6 +306,7 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({
   onOpenChildDashboard,
 }) => {
   const { colors, mode, toggleTheme } = useAppTheme();
+  const { languageCode, languageName, setLanguage, t } = useLanguage();
   const styles = React.useMemo(() => getStyles(colors, mode), [colors, mode]);
   const { dashboardMetrics, quarantinedFiles, historyLogs } = useApkScanner();
   const [activeTab, setActiveTab] = useState('Home');
@@ -327,18 +345,30 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({
   const [newEmail, setNewEmail] = useState('');
   const [changeEmailPassword, setChangeEmailPassword] = useState('');
 
-  const [activePlan, setActivePlan] = useState<'standard' | 'premium'>('premium');
+  const [activePlan, setActivePlan] = useState<BillingPlanId>('standard');
+  const [selectedBillingCycle, setSelectedBillingCycle] = useState<BillingCycle>('monthly');
+  const [activeBillingCycle, setActiveBillingCycle] = useState<BillingCycle>('monthly');
+  const [isSubscribingPlan, setIsSubscribingPlan] = useState(false);
+  const [billingOrders, setBillingOrders] = useState<BillingOrder[]>([]);
+  const [isLoadingOrders, setIsLoadingOrders] = useState(false);
+  const [expandedOrderInvoice, setExpandedOrderInvoice] = useState<string | null>(null);
+  const [selectedStatDetail, setSelectedStatDetail] = useState<'threats' | 'apks' | 'vulns' | 'data' | null>(null);
+  const [selectedPaymentMethod, setSelectedPaymentMethod] = useState<'card' | 'upi'>('card');
   const [feedbackRating, setFeedbackRating] = useState(5);
   const [feedbackText, setFeedbackText] = useState('');
+  const [lastFeedbackNote, setLastFeedbackNote] = useState('');
   const [expandedFaq, setExpandedFaq] = useState<number | null>(null);
 
   const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
+  const [isUpdatingPassword, setIsUpdatingPassword] = useState(false);
+  const [changePwdError, setChangePwdError] = useState('');
 
-  const [selectedLanguage, setSelectedLanguage] = useState('English');
   const [pushEnabled, setPushEnabled] = useState(true);
   const [emailAlertsEnabled, setEmailAlertsEnabled] = useState(true);
+
+  const infoAccent = mode === 'dark' ? colors.cyanAccent : '#0284c7';
 
   const [notifications, setNotifications] = useState<Array<{ id: string; title: string; desc: string; time: string; read: boolean; icon: string }>>([
     {
@@ -384,10 +414,97 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({
         setEditEmail(stored.email || '');
       }
     }
+    async function loadProfilePreferences() {
+      try {
+        const [savedPlan, savedCycle, savedPay, , savedPush, savedEmailAlerts, savedFb] = await Promise.all([
+          AsyncStorage.getItem('@aepttas_active_plan'),
+          AsyncStorage.getItem('@aepttas_billing_cycle'),
+          AsyncStorage.getItem('@aepttas_payment_method'),
+          AsyncStorage.getItem('@aepttas_selected_language'),
+          AsyncStorage.getItem('@aepttas_push_enabled'),
+          AsyncStorage.getItem('@aepttas_email_alerts'),
+          AsyncStorage.getItem('@aepttas_last_feedback'),
+        ]);
+        if (savedPlan === 'standard' || savedPlan === 'premium') setActivePlan(savedPlan);
+        if (savedCycle === 'monthly' || savedCycle === 'yearly') {
+          setSelectedBillingCycle(savedCycle);
+          setActiveBillingCycle(savedCycle);
+        }
+        if (savedPay === 'card' || savedPay === 'upi') setSelectedPaymentMethod(savedPay);
+        if (savedPush === 'true' || savedPush === 'false') setPushEnabled(savedPush === 'true');
+        if (savedEmailAlerts === 'true' || savedEmailAlerts === 'false') setEmailAlertsEnabled(savedEmailAlerts === 'true');
+        if (savedFb) setLastFeedbackNote(savedFb);
+      } catch {}
+    }
+    async function loadBillingHistory() {
+      setIsLoadingOrders(true);
+      try {
+        const res = await fetchBillingOrders();
+        setBillingOrders(res.orders);
+        if (res.activePlan) {
+          setActivePlan(res.activePlan);
+          AsyncStorage.setItem('@aepttas_active_plan', res.activePlan).catch(() => {});
+        }
+        if (res.billingCycle) {
+          setActiveBillingCycle(res.billingCycle);
+          setSelectedBillingCycle(res.billingCycle);
+          AsyncStorage.setItem('@aepttas_billing_cycle', res.billingCycle).catch(() => {});
+        }
+      } finally {
+        setIsLoadingOrders(false);
+      }
+    }
     loadUserProfile();
+    loadProfilePreferences();
+    loadBillingHistory();
     const unsubscribe = Storage.subscribe('user_profile', loadUserProfile);
     return () => unsubscribe();
   }, []);
+
+  const refreshBillingOrders = async () => {
+    setIsLoadingOrders(true);
+    try {
+      const res = await fetchBillingOrders();
+      setBillingOrders(res.orders);
+      if (res.activePlan) setActivePlan(res.activePlan);
+      if (res.billingCycle) setActiveBillingCycle(res.billingCycle);
+    } finally {
+      setIsLoadingOrders(false);
+    }
+  };
+
+  const handleSelectPlan = async (planId: BillingPlanId) => {
+    if (isSubscribingPlan) return;
+    setIsSubscribingPlan(true);
+    try {
+      const paymentLabel =
+        selectedPaymentMethod === 'upi' ? 'UPI (aepttas@okaxis)' : 'Visa ending in 4242';
+      const order = await createBillingOrder({
+        planId,
+        billingCycle: selectedBillingCycle,
+        paymentMethod: selectedPaymentMethod,
+        paymentLabel,
+      });
+      setActivePlan(planId);
+      setActiveBillingCycle(selectedBillingCycle);
+      setBillingOrders(prev => [order, ...prev.filter(o => o.invoice_number !== order.invoice_number)]);
+      AsyncStorage.setItem('@aepttas_active_plan', planId).catch(() => {});
+      AsyncStorage.setItem('@aepttas_billing_cycle', selectedBillingCycle).catch(() => {});
+
+      const plan = BILLING_PLANS[planId];
+      const monthlyRate =
+        selectedBillingCycle === 'yearly' ? plan.yearlyMonthlyRateInr : plan.monthlyRateInr;
+      const cycleSuffix =
+        selectedBillingCycle === 'yearly'
+          ? ` (Yearly • ₹${monthlyRate}/mo • ₹${plan.yearlyTotalInr}/yr)`
+          : ` (Monthly • ₹${monthlyRate}/mo)`;
+      showToast(`${t('Subscribed to')} ${t(plan.name)}${cycleSuffix}`);
+    } catch {
+      showToast(t('Failed to update subscription. Please try again.'));
+    } finally {
+      setIsSubscribingPlan(false);
+    }
+  };
 
   const fetchChildren = async () => {
     try {
@@ -480,12 +597,12 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({
             <View style={styles.sosAlertIconBg}>
               <Icon name="warning" color="#ef4444" size={40} />
             </View>
-            <Text style={styles.sosAlertTitle}>🚨 EMERGENCY SOS DISTRESS ALERT!</Text>
+            <Text style={styles.sosAlertTitle}>{t('🚨 EMERGENCY SOS DISTRESS ALERT!')}</Text>
             <Text style={styles.sosAlertMessage}>
-              Emergency panic alarm triggered from <Text style={{ fontWeight: 'bold', color: '#ef4444' }}>{sosChildName}</Text>!
+              {t('Emergency panic alarm triggered from')} <Text style={{ fontWeight: 'bold', color: '#ef4444' }}>{sosChildName}</Text>!
             </Text>
             <Text style={styles.sosAlertSub}>
-              📍 GPS Coordinates: 13.0827° N, 80.2707° E (Live Telemetry Transmitted)
+              📍 {t('GPS Coordinates: 13.0827° N, 80.2707° E (Live Telemetry Transmitted)')}
             </Text>
             <View style={styles.sosBtnRow}>
               <TouchableOpacity
@@ -495,7 +612,7 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({
                   onOpenGeoTracking();
                 }}
               >
-                <Text style={styles.sosBtnText}>View GPS Map</Text>
+                <Text style={styles.sosBtnText}>{t('View GPS Map')}</Text>
               </TouchableOpacity>
               <TouchableOpacity
                 style={[styles.sosBtn, { backgroundColor: '#ef4444' }]}
@@ -506,7 +623,7 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({
                   setSosActive(false);
                 }}
               >
-                <Text style={styles.sosBtnText}>Acknowledge SOS</Text>
+                <Text style={styles.sosBtnText}>{t('Acknowledge SOS')}</Text>
               </TouchableOpacity>
             </View>
           </View>
@@ -532,9 +649,9 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({
             </View>
             <View style={styles.headerTitleContainer}>
               <View style={styles.titleBadgeRow}>
-                <Text style={styles.headerTitle}>Aepttas Shield</Text>
+                <Text style={styles.headerTitle}>{t('Aepttas Shield')}</Text>
               </View>
-              <Text style={styles.headerSubtitle}>AI-Powered Mobile Security Suite</Text>
+              <Text style={styles.headerSubtitle}>{t('AI-Powered Mobile Security Suite')}</Text>
             </View>
           </View>
 
@@ -579,7 +696,7 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({
                   <TouchableOpacity activeOpacity={1} style={[styles.menuDropdown, { position: 'relative', top: 0, right: 0 }]}>
                     <View style={styles.menuItem}>
                       <Icon name="child-care" color={colors.purpleAccent} size={16} />
-                      <Text style={styles.menuText}>{children.length} Children Profiles</Text>
+                      <Text style={styles.menuText}>{children.length} {t('Children Profiles')}</Text>
                     </View>
                     <View style={styles.menuDivider} />
 
@@ -600,17 +717,17 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({
                                 }
                               } else {
                                 Alert.alert(
-                                  'Sign Out Child',
+                                  t('Sign Out Child'),
                                   `Are you sure you want to sign out and remove ${child.name}?`,
                                   [
-                                    { text: 'Cancel', style: 'cancel' },
-                                    { text: 'Sign Out', style: 'destructive', onPress: () => handleChildSignOut(child.child_id || child.id, child.name) }
+                                    { text: t('Cancel'), style: 'cancel' },
+                                    { text: t('Sign Out'), style: 'destructive', onPress: () => handleChildSignOut(child.child_id || child.id, child.name) }
                                   ]
                                 );
                               }
                             }}
                           >
-                            <Text style={styles.childSignOutBtnText}>Sign Out</Text>
+                            <Text style={styles.childSignOutBtnText}>{t('Sign Out')}</Text>
                           </TouchableOpacity>
                         </View>
                       );
@@ -619,7 +736,7 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({
                     <View style={styles.menuDivider} />
                     <TouchableOpacity style={styles.menuItem} onPress={() => { setShowMenu(false); onSignOut(); }}>
                       <Icon name="exit-to-app" color={colors.redDanger} size={16} />
-                      <Text style={[styles.menuText, { color: colors.redDanger }]}>Sign Out Parent</Text>
+                      <Text style={[styles.menuText, { color: colors.redDanger }]}>{t('Sign Out Parent')}</Text>
                     </TouchableOpacity>
                   </TouchableOpacity>
                 </TouchableOpacity>
@@ -656,20 +773,20 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({
 
             {/* Device Status Details */}
             <View style={styles.statusDetails}>
-              <Text style={styles.statusLabelText}>YOUR DEVICE IS</Text>
+              <Text style={styles.statusLabelText}>{t('YOUR DEVICE IS')}</Text>
               <View style={styles.protectedRow}>
-                <Text style={styles.protectedText} numberOfLines={1} adjustsFontSizeToFit={true}>PROTECTED</Text>
+                <Text style={styles.protectedText} numberOfLines={1} adjustsFontSizeToFit={true}>{t('PROTECTED')}</Text>
                 <View style={styles.checkBadge}>
                   <Icon name="check" color="#fff" size={10} />
                 </View>
               </View>
-              <Text style={styles.scoreLabel}>Security Score</Text>
+              <Text style={styles.scoreLabel}>{t('Security Score')}</Text>
               <View style={styles.scoreRow}>
                 <Text style={styles.scoreBig}>{dashboardMetrics?.device_security_score ?? 98}</Text>
                 <Text style={styles.scoreSmall}>/100</Text>
               </View>
               <View style={styles.scanTimeRow}>
-                <Text style={styles.scanTimeText}>Last scanned: 2 min ago </Text>
+                <Text style={styles.scanTimeText}>{t('Last scanned: 2 min ago')} </Text>
                 <Icon name="refresh" color="#e0e7ff" size={12} />
               </View>
             </View>
@@ -678,44 +795,60 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({
 
         {/* 3. STATS ROW */}
         <View style={styles.statsContainer}>
-          <View style={styles.statItem}>
+          <TouchableOpacity
+            style={styles.statItem}
+            activeOpacity={0.75}
+            onPress={() => setSelectedStatDetail('threats')}
+          >
             <Icon name="report" color={colors.redDanger} size={18} />
             <Text style={styles.statValue}>
               {dashboardMetrics?.threats_detected ?? ((vulnData?.quarantinedApps?.length || 0) + (quarantinedFiles?.length || 0))}
             </Text>
-            <Text style={styles.statLabel} numberOfLines={2}>Threats{'\n'}Blocked</Text>
-          </View>
+            <Text style={styles.statLabel} numberOfLines={2}>{t('Threats\nBlocked')}</Text>
+          </TouchableOpacity>
           <View style={styles.statDivider} />
-          <View style={styles.statItem}>
+          <TouchableOpacity
+            style={styles.statItem}
+            activeOpacity={0.75}
+            onPress={() => setSelectedStatDetail('apks')}
+          >
             <Icon name="inventory" color={colors.purpleAccent} size={18} />
             <Text style={styles.statValue}>
               {dashboardMetrics?.total_scanned ?? (vulnData?.scannedApps?.length || 0)}
             </Text>
-            <Text style={styles.statLabel} numberOfLines={2}>APKs{'\n'}Scanned</Text>
-          </View>
+            <Text style={styles.statLabel} numberOfLines={2}>{t('APKs\nScanned')}</Text>
+          </TouchableOpacity>
           <View style={styles.statDivider} />
-          <View style={styles.statItem}>
+          <TouchableOpacity
+            style={styles.statItem}
+            activeOpacity={0.75}
+            onPress={() => setSelectedStatDetail('vulns')}
+          >
             <Icon name="warning-amber" color={colors.orangeWarning} size={18} />
             <Text style={styles.statValue}>
               {(vulnData?.outdatedApps?.length || 0) + (vulnData?.quarantinedApps?.length || 0)}
             </Text>
-            <Text style={styles.statLabel} numberOfLines={2}>Vulns{'\n'}Found</Text>
-          </View>
+            <Text style={styles.statLabel} numberOfLines={2}>{t('Vulns\nFound')}</Text>
+          </TouchableOpacity>
           <View style={styles.statDivider} />
-          <View style={styles.statItem}>
+          <TouchableOpacity
+            style={styles.statItem}
+            activeOpacity={0.75}
+            onPress={() => setSelectedStatDetail('data')}
+          >
             <Icon name="shield" color={colors.cyanAccent} size={18} />
             <Text style={styles.statValue}>
               {dashboardMetrics?.total_scanned ? `${((dashboardMetrics.total_scanned * 42) / 1024).toFixed(1)} GB` : '0 GB'}
             </Text>
-            <Text style={styles.statLabel} numberOfLines={2}>Data{'\n'}Protected</Text>
-          </View>
+            <Text style={styles.statLabel} numberOfLines={2}>{t('Data\nProtected')}</Text>
+          </TouchableOpacity>
         </View>
 
         {/* 4. QUICK ACTIONS SECTION HEADER */}
         <View style={styles.sectionHeader}>
-          <Text style={styles.sectionTitle}>Quick Actions</Text>
+          <Text style={styles.sectionTitle}>{t('Quick Actions')}</Text>
           <TouchableOpacity>
-            <Text style={styles.editLink}>Edit</Text>
+            <Text style={styles.editLink}>{t('Edit')}</Text>
           </TouchableOpacity>
         </View>
 
@@ -725,21 +858,21 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({
             <View style={[styles.gridIconBg, { backgroundColor: colors.greenSuccess + '1E' }]}>
               <Icon name="inventory" color={colors.greenSuccess} size={20} />
             </View>
-            <Text style={styles.gridLabel}>APK Scanner</Text>
+            <Text style={styles.gridLabel}>{t('APK Scanner')}</Text>
           </TouchableOpacity>
 
           <TouchableOpacity style={styles.gridItem} onPress={onOpenCallerIntelligence}>
             <View style={[styles.gridIconBg, { backgroundColor: colors.blueAccent + '1E' }]}>
               <Icon name="phone" color={colors.blueAccent} size={20} />
             </View>
-            <Text style={styles.gridLabel}>Caller Intelligence</Text>
+            <Text style={styles.gridLabel}>{t('Caller Intelligence')}</Text>
           </TouchableOpacity>
 
           <TouchableOpacity style={styles.gridItem} onPress={onOpenVulnerabilityDetection}>
             <View style={[styles.gridIconBg, { backgroundColor: colors.orangeWarning + '1E' }]}>
               <Icon name="error-outline" color={colors.orangeWarning} size={20} />
             </View>
-            <Text style={styles.gridLabel}>Vulnerability{'\n'}Scanner</Text>
+            <Text style={styles.gridLabel}>{t('Vulnerability Scanner')}</Text>
           </TouchableOpacity>
         </View>
 
@@ -748,21 +881,21 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({
             <View style={[styles.gridIconBg, { backgroundColor: colors.purpleAccent + '1E' }]}>
               <Icon name="child-care" color={colors.purpleAccent} size={20} />
             </View>
-            <Text style={styles.gridLabel}>Child Dashboard</Text>
+            <Text style={styles.gridLabel}>{t('Child Dashboard')}</Text>
           </TouchableOpacity>
 
           <TouchableOpacity style={styles.gridItem} onPress={onOpenGeoTracking}>
             <View style={[styles.gridIconBg, { backgroundColor: colors.blueAccent + '1E' }]}>
               <Icon name="globe" color={colors.blueAccent} size={20} />
             </View>
-            <Text style={styles.gridLabel}>Geo Tracking</Text>
+            <Text style={styles.gridLabel}>{t('Geo Tracking')}</Text>
           </TouchableOpacity>
 
           <TouchableOpacity style={styles.gridItem} onPress={onOpenParentalControl}>
             <View style={[styles.gridIconBg, { backgroundColor: colors.pinkAccent + '1E' }]}>
               <Icon name="people" color={colors.pinkAccent} size={20} />
             </View>
-            <Text style={styles.gridLabel}>Parental Control</Text>
+            <Text style={styles.gridLabel}>{t('Parental Control')}</Text>
           </TouchableOpacity>
         </View>
 
@@ -770,8 +903,8 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({
         <View style={styles.aiCard}>
           <View style={styles.aiContent}>
             <View style={{ flex: 1.3 }}>
-              <Text style={styles.aiTitle}>AI Threat Intelligence</Text>
-              <Text style={styles.aiDate}>Updated: Today 08:45 AM</Text>
+              <Text style={styles.aiTitle}>{t('AI Threat Intelligence')}</Text>
+              <Text style={styles.aiDate}>{t('Updated: Today 08:45 AM')}</Text>
             </View>
 
             {/* Neural Network SVG Graphic */}
@@ -800,9 +933,9 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({
 
         {/* 6. RECENT ACTIVITY */}
         <View style={styles.sectionHeader}>
-          <Text style={styles.sectionTitle}>Recent Activity</Text>
+          <Text style={styles.sectionTitle}>{t('Recent Activity')}</Text>
           <TouchableOpacity onPress={onOpenMalwareAnalysis}>
-            <Text style={styles.editLink}>View All</Text>
+            <Text style={styles.editLink}>{t('View All')}</Text>
           </TouchableOpacity>
         </View>
 
@@ -812,12 +945,12 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({
               <Icon name="error" color={colors.redDanger} size={24} />
             </View>
             <View style={styles.activityTexts}>
-              <Text style={styles.activityTitle}>Malicious APK Detected</Text>
+              <Text style={styles.activityTitle}>{t('Malicious APK Detected')}</Text>
               <Text style={styles.activitySub} numberOfLines={1}>{quarantinedFiles[0].filename || 'Malicious Package'}</Text>
             </View>
             <View style={styles.activityTimeCol}>
-              <Text style={styles.activityTime}>Just now</Text>
-              <Text style={styles.activityStatus}>Quarantined</Text>
+              <Text style={styles.activityTime}>{t('Just now')}</Text>
+              <Text style={styles.activityStatus}>{t('Quarantined')}</Text>
             </View>
           </TouchableOpacity>
         ) : vulnData?.quarantinedApps && vulnData.quarantinedApps.length > 0 ? (
@@ -826,12 +959,12 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({
               <Icon name="error" color={colors.redDanger} size={24} />
             </View>
             <View style={styles.activityTexts}>
-              <Text style={styles.activityTitle}>Malicious App Quarantined</Text>
+              <Text style={styles.activityTitle}>{t('Malicious App Quarantined')}</Text>
               <Text style={styles.activitySub} numberOfLines={1}>{vulnData.quarantinedApps[0].name} ({vulnData.quarantinedApps[0].packageName})</Text>
             </View>
             <View style={styles.activityTimeCol}>
-              <Text style={styles.activityTime}>Isolated</Text>
-              <Text style={styles.activityStatus}>Quarantined</Text>
+              <Text style={styles.activityTime}>{t('Isolated')}</Text>
+              <Text style={styles.activityStatus}>{t('Quarantined')}</Text>
             </View>
           </TouchableOpacity>
         ) : vulnData?.outdatedApps && vulnData.outdatedApps.length > 0 ? (
@@ -840,14 +973,14 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({
               <Icon name="system-update" color={colors.orangeWarning} size={24} />
             </View>
             <View style={styles.activityTexts}>
-              <Text style={styles.activityTitle}>Outdated App Detected</Text>
+              <Text style={styles.activityTitle}>{t('Outdated App Detected')}</Text>
               <Text style={styles.activitySub} numberOfLines={1}>
                 {vulnData.outdatedApps[0].name} ({vulnData.outdatedApps[0].currentVersion}) • Update Available
               </Text>
             </View>
             <View style={styles.activityTimeCol}>
-              <Text style={styles.activityTime}>Action Needed</Text>
-              <Text style={[styles.activityStatus, { color: colors.orangeWarning }]}>Outdated</Text>
+              <Text style={styles.activityTime}>{t('Action Needed')}</Text>
+              <Text style={[styles.activityStatus, { color: colors.orangeWarning }]}>{t('Outdated')}</Text>
             </View>
           </TouchableOpacity>
         ) : (
@@ -856,12 +989,12 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({
               <Icon name="verified" color={colors.greenSuccess} size={24} />
             </View>
             <View style={styles.activityTexts}>
-              <Text style={styles.activityTitle}>System Fully Protected</Text>
-              <Text style={styles.activitySub}>All apps up to date • No threats detected</Text>
+              <Text style={styles.activityTitle}>{t('System Fully Protected')}</Text>
+              <Text style={styles.activitySub}>{t('All apps up to date • No threats detected')}</Text>
             </View>
             <View style={styles.activityTimeCol}>
-              <Text style={styles.activityTime}>Real-time</Text>
-              <Text style={[styles.activityStatus, { color: colors.greenSuccess }]}>Protected</Text>
+              <Text style={styles.activityTime}>{t('Real-time')}</Text>
+              <Text style={[styles.activityStatus, { color: colors.greenSuccess }]}>{t('Protected')}</Text>
             </View>
           </View>
         )}
@@ -884,28 +1017,306 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({
         <View style={styles.floatingNav}>
           <TouchableOpacity style={styles.navItem} onPress={() => { console.log('[Dashboard] Tab click: Home'); setActiveTab('Home'); }}>
             <Icon name="home" color={activeTab === 'Home' ? colors.purpleAccent : colors.textMuted} size={22} />
-            <Text style={[styles.navText, activeTab === 'Home' && styles.navTextActive]}>Home</Text>
+            <Text style={[styles.navText, activeTab === 'Home' && styles.navTextActive]}>{t('Home')}</Text>
           </TouchableOpacity>
           <TouchableOpacity style={styles.navItem} onPress={() => { console.log('[Dashboard] Tab click: Scan'); setActiveTab('Scan'); }}>
             <Icon name="search" color={activeTab === 'Scan' ? colors.purpleAccent : colors.textMuted} size={22} />
-            <Text style={[styles.navText, activeTab === 'Scan' && styles.navTextActive]}>Scan</Text>
+            <Text style={[styles.navText, activeTab === 'Scan' && styles.navTextActive]}>{t('Scan')}</Text>
           </TouchableOpacity>
           <TouchableOpacity style={styles.navItem} onPress={() => { console.log('[Dashboard] Tab click: Console'); setActiveTab('Console'); }}>
             <Icon name="terminal" color={activeTab === 'Console' ? colors.purpleAccent : colors.textMuted} size={22} />
-            <Text style={[styles.navText, activeTab === 'Console' && styles.navTextActive]}>Console</Text>
+            <Text style={[styles.navText, activeTab === 'Console' && styles.navTextActive]}>{t('Console')}</Text>
           </TouchableOpacity>
           <TouchableOpacity style={styles.navItem} onPress={() => { console.log('[Dashboard] Tab click: Reports'); setActiveTab('Reports'); }}>
             <Icon name="reports" color={activeTab === 'Reports' ? colors.purpleAccent : colors.textMuted} size={22} />
-            <Text style={[styles.navText, activeTab === 'Reports' && styles.navTextActive]}>Reports</Text>
+            <Text style={[styles.navText, activeTab === 'Reports' && styles.navTextActive]}>{t('Reports')}</Text>
           </TouchableOpacity>
           <TouchableOpacity style={styles.navItem} onPress={() => { console.log('[Dashboard] Tab click: More'); setActiveTab('More'); }}>
             <Icon name="grid" color={activeTab === 'More' ? colors.purpleAccent : colors.textMuted} size={22} />
-            <Text style={[styles.navText, activeTab === 'More' && styles.navTextActive]}>More</Text>
+            <Text style={[styles.navText, activeTab === 'More' && styles.navTextActive]}>{t('More')}</Text>
           </TouchableOpacity>
         </View>
       </View>
 
 
+
+      {/* HOME STAT DETAIL MODAL */}
+      <Modal
+        transparent={true}
+        visible={selectedStatDetail !== null}
+        animationType="fade"
+        onRequestClose={() => setSelectedStatDetail(null)}
+      >
+        <View style={styles.modalOverlay}>
+          <View style={styles.modalContent}>
+            <TouchableOpacity style={styles.modalCloseBtn} onPress={() => setSelectedStatDetail(null)}>
+              <Icon name="close" color={colors.text} size={16} />
+            </TouchableOpacity>
+
+            {selectedStatDetail === 'threats' && (() => {
+              const qApps = vulnData?.quarantinedApps || [];
+              const qFiles = quarantinedFiles || [];
+              const totalCount = dashboardMetrics?.threats_detected ?? (qApps.length + qFiles.length);
+              return (
+                <>
+                  <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 10 }}>
+                    <Icon name="report" color={colors.redDanger} size={24} />
+                    <Text style={[styles.menuTitle, { marginBottom: 0, marginLeft: 8 }]}>{t('Threats Blocked Details')}</Text>
+                  </View>
+                  <ScrollView style={styles.menuOptionsContainer} showsVerticalScrollIndicator={false}>
+                    <View style={[styles.planCard, { borderColor: colors.redDanger + '44', marginBottom: 12 }]}>
+                      <Text style={{ color: colors.textMuted, fontSize: 12 }}>{t('Total Threats Neutralized')}</Text>
+                      <Text style={{ color: colors.redDanger, fontSize: 24, fontWeight: '900', marginTop: 2 }}>{totalCount}</Text>
+                      <Text style={{ color: colors.textMuted, fontSize: 12, marginTop: 4 }}>
+                        {t('Real-time APK sandbox and app blocker intercept malicious packages and isolate them before execution.')}
+                      </Text>
+                    </View>
+
+                    {qFiles.length > 0 && (
+                      <>
+                        <Text style={{ color: colors.textMuted, fontSize: 12, fontWeight: 'bold', marginBottom: 6 }}>
+                          {t('Quarantined APK Packages')} ({qFiles.length})
+                        </Text>
+                        {qFiles.slice(0, 5).map((item: any, idx: number) => (
+                          <View key={item.id || idx} style={[styles.planCard, { marginBottom: 8, padding: 10 }]}>
+                            <Text style={{ color: colors.text, fontWeight: 'bold', fontSize: 13 }} numberOfLines={1}>
+                              {item.filename || 'Malicious Package'}
+                            </Text>
+                            <Text style={{ color: colors.redDanger, fontSize: 11, marginTop: 2 }}>
+                              {item.threat_summary || t('Isolated in Malware Quarantine')}
+                            </Text>
+                          </View>
+                        ))}
+                      </>
+                    )}
+
+                    {qApps.length > 0 && (
+                      <>
+                        <Text style={{ color: colors.textMuted, fontSize: 12, fontWeight: 'bold', marginBottom: 6, marginTop: 4 }}>
+                          {t('Blocked High-Risk Apps')} ({qApps.length})
+                        </Text>
+                        {qApps.slice(0, 5).map((app: any, idx: number) => (
+                          <View key={app.packageName || idx} style={[styles.planCard, { marginBottom: 8, padding: 10 }]}>
+                            <Text style={{ color: colors.text, fontWeight: 'bold', fontSize: 13 }}>{app.name}</Text>
+                            <Text style={{ color: colors.textMuted, fontSize: 11 }}>{app.packageName}</Text>
+                          </View>
+                        ))}
+                      </>
+                    )}
+
+                    {qFiles.length === 0 && qApps.length === 0 && (
+                      <View style={[styles.planCard, { marginBottom: 12, alignItems: 'center', paddingVertical: 16 }]}>
+                        <Icon name="verified-user" color={colors.greenSuccess} size={28} />
+                        <Text style={{ color: colors.text, fontWeight: 'bold', fontSize: 13, marginTop: 8 }}>
+                          {totalCount > 0 ? t('Previous Threats Isolated Cleanly') : t('Zero Active Threats Detected')}
+                        </Text>
+                        <Text style={{ color: colors.textMuted, fontSize: 12, marginTop: 4, textAlign: 'center' }}>
+                          {t('No malicious APKs or apps currently in quarantine.')}
+                        </Text>
+                      </View>
+                    )}
+
+                    <TouchableOpacity
+                      style={[styles.primaryBtn, { backgroundColor: colors.purpleAccent, marginTop: 6 }]}
+                      onPress={() => {
+                        setSelectedStatDetail(null);
+                        onOpenMalwareAnalysis();
+                      }}
+                    >
+                      <Text style={styles.primaryBtnText}>{t('Open Malware Analysis')}</Text>
+                    </TouchableOpacity>
+                  </ScrollView>
+                </>
+              );
+            })()}
+
+            {selectedStatDetail === 'apks' && (() => {
+              const sApps = vulnData?.scannedApps || [];
+              const logs = historyLogs || [];
+              const totalScanned = dashboardMetrics?.total_scanned ?? sApps.length;
+              return (
+                <>
+                  <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 10 }}>
+                    <Icon name="inventory" color={colors.purpleAccent} size={24} />
+                    <Text style={[styles.menuTitle, { marginBottom: 0, marginLeft: 8 }]}>{t('APKs Scanned Overview')}</Text>
+                  </View>
+                  <ScrollView style={styles.menuOptionsContainer} showsVerticalScrollIndicator={false}>
+                    <View style={[styles.planCard, { borderColor: colors.purpleAccent + '44', marginBottom: 12 }]}>
+                      <Text style={{ color: colors.textMuted, fontSize: 12 }}>{t('Total Packages & APKs Inspected')}</Text>
+                      <Text style={{ color: colors.purpleAccent, fontSize: 24, fontWeight: '900', marginTop: 2 }}>{totalScanned}</Text>
+                      <Text style={{ color: colors.textMuted, fontSize: 12, marginTop: 4 }}>
+                        {t('Every installed app and downloaded APK is audited for dangerous permissions, signatures, and malware vectors.')}
+                      </Text>
+                    </View>
+
+                    {logs.length > 0 && (
+                      <>
+                        <Text style={{ color: colors.textMuted, fontSize: 12, fontWeight: 'bold', marginBottom: 6 }}>
+                          {t('Recent APK Scan Logs')}
+                        </Text>
+                        {logs.slice(0, 5).map((log: any, idx: number) => (
+                          <View key={log.id || idx} style={[styles.planCard, { marginBottom: 8, padding: 10 }]}>
+                            <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+                              <Text style={{ color: colors.text, fontWeight: 'bold', fontSize: 13, flex: 1 }} numberOfLines={1}>
+                                {log.filename}
+                              </Text>
+                              <Text style={{ color: log.status === 'Safe' ? colors.greenSuccess : colors.redDanger, fontSize: 11, fontWeight: 'bold' }}>
+                                {log.status}
+                              </Text>
+                            </View>
+                            <Text style={{ color: colors.textMuted, fontSize: 11, marginTop: 2 }}>
+                              {log.action_taken || t('Verified')} • {log.timestamp || ''}
+                            </Text>
+                          </View>
+                        ))}
+                      </>
+                    )}
+
+                    {logs.length === 0 && sApps.length > 0 && (
+                      <>
+                        <Text style={{ color: colors.textMuted, fontSize: 12, fontWeight: 'bold', marginBottom: 6 }}>
+                          {t('Audited Applications')} ({sApps.length})
+                        </Text>
+                        {sApps.slice(0, 5).map((app: any, idx: number) => (
+                          <View key={app.packageName || idx} style={[styles.planCard, { marginBottom: 8, padding: 10 }]}>
+                            <Text style={{ color: colors.text, fontWeight: 'bold', fontSize: 13 }}>{app.name}</Text>
+                            <Text style={{ color: colors.textMuted, fontSize: 11 }}>{app.packageName}</Text>
+                          </View>
+                        ))}
+                      </>
+                    )}
+
+                    <TouchableOpacity
+                      style={[styles.primaryBtn, { backgroundColor: colors.purpleAccent, marginTop: 6 }]}
+                      onPress={() => {
+                        setSelectedStatDetail(null);
+                        onOpenMalwareAnalysis();
+                      }}
+                    >
+                      <Text style={styles.primaryBtnText}>{t('Open APK Scanner')}</Text>
+                    </TouchableOpacity>
+                  </ScrollView>
+                </>
+              );
+            })()}
+
+            {selectedStatDetail === 'vulns' && (() => {
+              const outdated = vulnData?.outdatedApps || [];
+              const risky = vulnData?.quarantinedApps || [];
+              const totalVulns = outdated.length + risky.length;
+              return (
+                <>
+                  <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 10 }}>
+                    <Icon name="warning-amber" color={colors.orangeWarning} size={24} />
+                    <Text style={[styles.menuTitle, { marginBottom: 0, marginLeft: 8 }]}>{t('Vulnerabilities Found')}</Text>
+                  </View>
+                  <ScrollView style={styles.menuOptionsContainer} showsVerticalScrollIndicator={false}>
+                    <View style={[styles.planCard, { borderColor: colors.orangeWarning + '55', marginBottom: 12 }]}>
+                      <Text style={{ color: colors.textMuted, fontSize: 12 }}>{t('Total Vulnerabilities & Outdated Apps')}</Text>
+                      <Text style={{ color: colors.orangeWarning, fontSize: 24, fontWeight: '900', marginTop: 2 }}>{totalVulns}</Text>
+                      <Text style={{ color: colors.textMuted, fontSize: 12, marginTop: 4 }}>
+                        {t('Audits installed apps for outdated security patches, weak SDK targets, and excessive permissions.')}
+                      </Text>
+                    </View>
+
+                    {outdated.length > 0 && (
+                      <>
+                        <Text style={{ color: colors.textMuted, fontSize: 12, fontWeight: 'bold', marginBottom: 6 }}>
+                          {t('Outdated Packages')} ({outdated.length})
+                        </Text>
+                        {outdated.slice(0, 5).map((app: any, idx: number) => (
+                          <View key={app.packageName || idx} style={[styles.planCard, { marginBottom: 8, padding: 10 }]}>
+                            <Text style={{ color: colors.text, fontWeight: 'bold', fontSize: 13 }}>{app.name}</Text>
+                            <Text style={{ color: colors.orangeWarning, fontSize: 11, marginTop: 2 }}>
+                              {app.currentVersion || '?'} → {app.latestVersion || t('Update Available')}
+                            </Text>
+                          </View>
+                        ))}
+                      </>
+                    )}
+
+                    {outdated.length === 0 && risky.length === 0 && (
+                      <View style={[styles.planCard, { marginBottom: 12, alignItems: 'center', paddingVertical: 16 }]}>
+                        <Icon name="check-circle" color={colors.greenSuccess} size={28} />
+                        <Text style={{ color: colors.text, fontWeight: 'bold', fontSize: 13, marginTop: 8 }}>
+                          {t('No Known Vulnerabilities Found')}
+                        </Text>
+                        <Text style={{ color: colors.textMuted, fontSize: 12, marginTop: 4, textAlign: 'center' }}>
+                          {t('Installed applications passed security posture checks.')}
+                        </Text>
+                      </View>
+                    )}
+
+                    <TouchableOpacity
+                      style={[styles.primaryBtn, { backgroundColor: colors.purpleAccent, marginTop: 6 }]}
+                      onPress={() => {
+                        setSelectedStatDetail(null);
+                        onOpenVulnerabilityDetection();
+                      }}
+                    >
+                      <Text style={styles.primaryBtnText}>{t('Open Vulnerability Scanner')}</Text>
+                    </TouchableOpacity>
+                  </ScrollView>
+                </>
+              );
+            })()}
+
+            {selectedStatDetail === 'data' && (() => {
+              const totalScanned = dashboardMetrics?.total_scanned || 0;
+              const protectedGb = totalScanned ? `${((totalScanned * 42) / 1024).toFixed(1)} GB` : '0 GB';
+              const secScore = dashboardMetrics?.device_security_score ?? 98;
+              return (
+                <>
+                  <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 10 }}>
+                    <Icon name="shield" color={infoAccent} size={24} />
+                    <Text style={[styles.menuTitle, { marginBottom: 0, marginLeft: 8 }]}>{t('Data Protected Summary')}</Text>
+                  </View>
+                  <ScrollView style={styles.menuOptionsContainer} showsVerticalScrollIndicator={false}>
+                    <View style={[styles.planCard, { borderColor: infoAccent + '55', marginBottom: 12 }]}>
+                      <Text style={{ color: colors.textMuted, fontSize: 12 }}>{t('Protected App & Storage Telemetry')}</Text>
+                      <Text style={{ color: infoAccent, fontSize: 24, fontWeight: '900', marginTop: 2 }}>{protectedGb}</Text>
+                      <Text style={{ color: colors.textMuted, fontSize: 12, marginTop: 4 }}>
+                        {t('Computed from scanned APK binary payloads, permission audits, and monitored family device telemetry.')}
+                      </Text>
+                    </View>
+
+                    <View style={[styles.planCard, { marginBottom: 8, padding: 12 }]}>
+                      <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginBottom: 6 }}>
+                        <Text style={{ color: colors.textMuted, fontSize: 12 }}>{t('Security Score')}</Text>
+                        <Text style={{ color: colors.greenSuccess, fontWeight: 'bold', fontSize: 13 }}>{secScore}/100</Text>
+                      </View>
+                      <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginBottom: 6 }}>
+                        <Text style={{ color: colors.textMuted, fontSize: 12 }}>{t('Scanned Packages')}</Text>
+                        <Text style={{ color: colors.text, fontWeight: 'bold', fontSize: 13 }}>{totalScanned}</Text>
+                      </View>
+                      <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginBottom: 6 }}>
+                        <Text style={{ color: colors.textMuted, fontSize: 12 }}>{t('Protected Child Profiles')}</Text>
+                        <Text style={{ color: colors.text, fontWeight: 'bold', fontSize: 13 }}>{children.length}</Text>
+                      </View>
+                      <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+                        <Text style={{ color: colors.textMuted, fontSize: 12 }}>{t('Active Plan')}</Text>
+                        <Text style={{ color: colors.purpleAccent, fontWeight: 'bold', fontSize: 13 }}>
+                          {t(BILLING_PLANS[activePlan].name)}
+                        </Text>
+                      </View>
+                    </View>
+
+                    <TouchableOpacity
+                      style={[styles.primaryBtn, { backgroundColor: colors.purpleAccent, marginTop: 8 }]}
+                      onPress={() => {
+                        setSelectedStatDetail(null);
+                        setActiveTab('Reports');
+                      }}
+                    >
+                      <Text style={styles.primaryBtnText}>{t('View Security Reports')}</Text>
+                    </TouchableOpacity>
+                  </ScrollView>
+                </>
+              );
+            })()}
+          </View>
+        </View>
+      </Modal>
 
       {/* NOTIFICATIONS MODAL */}
       <Modal transparent={true} visible={showNotificationModal} animationType="fade" onRequestClose={() => setShowNotificationModal(false)}>
@@ -918,16 +1329,16 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({
             <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16 }}>
               <View style={{ flexDirection: 'row', alignItems: 'center' }}>
                 <Icon name="notifications" color={colors.purpleAccent} size={22} />
-                <Text style={[styles.menuTitle, { marginBottom: 0, marginLeft: 8 }]}>Notifications</Text>
+                <Text style={[styles.menuTitle, { marginBottom: 0, marginLeft: 8 }]}>{t('Notifications')}</Text>
               </View>
               {notifications.length > 0 && (
                 <TouchableOpacity
                   onPress={() => {
                     setNotifications(prev => prev.map(n => ({ ...n, read: true })));
-                    showToast('All marked as read');
+                    showToast(t('All marked as read'));
                   }}
                 >
-                  <Text style={{ color: colors.cyanAccent, fontSize: 12, fontWeight: '600' }}>Mark all read</Text>
+                  <Text style={{ color: infoAccent, fontSize: 12, fontWeight: '600' }}>{t('Mark all read')}</Text>
                 </TouchableOpacity>
               )}
             </View>
@@ -936,8 +1347,8 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({
               {notifications.length === 0 ? (
                 <View style={{ alignItems: 'center', paddingVertical: 32 }}>
                   <Icon name="notifications-none" color={colors.textMuted} size={40} />
-                  <Text style={{ color: colors.text, fontSize: 14, fontWeight: 'bold', marginTop: 10 }}>No Notifications</Text>
-                  <Text style={{ color: colors.textMuted, fontSize: 12, marginTop: 4 }}>You're all caught up!</Text>
+                  <Text style={{ color: colors.text, fontSize: 14, fontWeight: 'bold', marginTop: 10 }}>{t('No Notifications')}</Text>
+                  <Text style={{ color: colors.textMuted, fontSize: 12, marginTop: 4 }}>{t("You're all caught up!")}</Text>
                 </View>
               ) : (
                 notifications.map(item => (
@@ -961,7 +1372,7 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({
                   >
                     <View style={{ flexDirection: 'row', alignItems: 'center', width: '100%', justifyContent: 'space-between' }}>
                       <View style={{ flexDirection: 'row', alignItems: 'center', flex: 1 }}>
-                        <Icon name={item.icon || 'notifications'} color={item.read ? colors.textMuted : colors.cyanAccent} size={18} />
+                        <Icon name={item.icon || 'notifications'} color={item.read ? colors.textMuted : infoAccent} size={18} />
                         <Text style={{ color: colors.text, fontSize: 13, fontWeight: item.read ? '600' : 'bold', marginLeft: 8 }}>
                           {item.title}
                         </Text>
@@ -983,7 +1394,7 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({
                     showToast('Notifications cleared');
                   }}
                 >
-                  <Text style={{ color: colors.redDanger, fontSize: 13, fontWeight: '600' }}>Clear All Notifications</Text>
+                  <Text style={{ color: colors.redDanger, fontSize: 13, fontWeight: '600' }}>{t('Clear All Notifications')}</Text>
                 </TouchableOpacity>
               )}
             </ScrollView>
@@ -992,52 +1403,91 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({
       </Modal>
 
       {/* PROFILE POPUP */}
-      <Modal transparent={true} visible={showProfileModal} animationType="fade" onRequestClose={() => setShowProfileModal(false)}>
+      <Modal
+        transparent={true}
+        visible={showProfileModal}
+        animationType="fade"
+        onRequestClose={() => {
+          setShowProfileModal(false);
+          setProfileView('menu');
+        }}
+      >
         <View style={styles.modalOverlay}>
           <View style={styles.modalContent}>
             {/* Close X Button */}
-            <TouchableOpacity style={styles.modalCloseBtn} onPress={() => setShowProfileModal(false)}>
+            <TouchableOpacity
+              style={styles.modalCloseBtn}
+              onPress={() => {
+                setShowProfileModal(false);
+                setProfileView('menu');
+              }}
+            >
               <Icon name="close" color={colors.text} size={16} />
             </TouchableOpacity>
 
             {profileView === 'menu' ? (
               <>
-                <Text style={styles.menuTitle}>Profile Menu</Text>
+                <Text style={styles.menuTitle}>{t('Profile Menu')}</Text>
+
+                <View style={styles.profileSummaryCard}>
+                  <View style={styles.profileSummaryAvatar}>
+                    <Icon name="person" color={colors.purpleAccent} size={24} />
+                  </View>
+                  <View style={{ flex: 1, marginLeft: 12 }}>
+                    <Text style={{ color: colors.text, fontSize: 15, fontWeight: 'bold' }} numberOfLines={1}>
+                      {profileData.name || 'Parent User'}
+                    </Text>
+                    <Text style={{ color: colors.textMuted, fontSize: 12, marginTop: 2 }} numberOfLines={1}>
+                      {profileData.email || 'Parent Administrator'}
+                    </Text>
+                  </View>
+                  <View style={{ backgroundColor: colors.purpleAccent + '1A', paddingHorizontal: 10, paddingVertical: 4, borderRadius: 12 }}>
+                    <Text style={{ color: colors.purpleAccent, fontSize: 11, fontWeight: 'bold' }}>
+                      {activePlan === 'premium' ? t('PREMIUM') : t('STANDARD')}
+                    </Text>
+                  </View>
+                </View>
 
                 <ScrollView style={styles.menuOptionsContainer} showsVerticalScrollIndicator={false}>
                   <TouchableOpacity style={styles.menuOptionBtn} onPress={() => { setEditName(profileData.name); setEditPhone(profileData.phone); setEditEmail(profileData.email); setProfileView('info'); }}>
-                    <Icon name="person" color={colors.cyanAccent} size={20} />
-                    <Text style={styles.menuOptionText}>Profile Info</Text>
+                    <Icon name="person" color={infoAccent} size={20} />
+                    <Text style={styles.menuOptionText}>{t('Profile Info')}</Text>
                     <Icon name="arrow-forward" color={colors.textMuted} size={16} />
                   </TouchableOpacity>
 
                   <TouchableOpacity style={styles.menuOptionBtn} onPress={() => setProfileView('subscription')}>
                     <Icon name="verified" color={colors.purpleAccent} size={20} />
-                    <Text style={styles.menuOptionText}>Subscription</Text>
+                    <Text style={styles.menuOptionText}>{t('Subscription')}</Text>
                     <Icon name="arrow-forward" color={colors.textMuted} size={16} />
                   </TouchableOpacity>
 
-                  <TouchableOpacity style={styles.menuOptionBtn} onPress={() => setProfileView('orders')}>
+                  <TouchableOpacity
+                    style={styles.menuOptionBtn}
+                    onPress={() => {
+                      refreshBillingOrders();
+                      setProfileView('orders');
+                    }}
+                  >
                     <Icon name="receipt" color={colors.orangeWarning} size={20} />
-                    <Text style={styles.menuOptionText}>Orders & Payments</Text>
+                    <Text style={styles.menuOptionText}>{t('Orders & Payments')}</Text>
                     <Icon name="arrow-forward" color={colors.textMuted} size={16} />
                   </TouchableOpacity>
 
                   <TouchableOpacity style={styles.menuOptionBtn} onPress={() => setProfileView('feedback')}>
                     <Icon name="feedback" color={colors.greenSuccess} size={20} />
-                    <Text style={styles.menuOptionText}>Feedback</Text>
+                    <Text style={styles.menuOptionText}>{t('Feedback')}</Text>
                     <Icon name="arrow-forward" color={colors.textMuted} size={16} />
                   </TouchableOpacity>
 
                   <TouchableOpacity style={styles.menuOptionBtn} onPress={() => setProfileView('help')}>
-                    <Icon name="help" color={colors.cyanAccent} size={20} />
-                    <Text style={styles.menuOptionText}>Help & FAQ</Text>
+                    <Icon name="help" color={infoAccent} size={20} />
+                    <Text style={styles.menuOptionText}>{t('Help & FAQ')}</Text>
                     <Icon name="arrow-forward" color={colors.textMuted} size={16} />
                   </TouchableOpacity>
 
                   <TouchableOpacity style={styles.menuOptionBtn} onPress={() => setProfileView('settings')}>
                     <Icon name="settings" color={colors.greenSuccess} size={20} />
-                    <Text style={styles.menuOptionText}>Settings</Text>
+                    <Text style={styles.menuOptionText}>{t('Settings')}</Text>
                     <Icon name="arrow-forward" color={colors.textMuted} size={16} />
                   </TouchableOpacity>
                 </ScrollView>
@@ -1048,74 +1498,47 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({
                   <Icon name="arrow-back" color={colors.text} size={16} />
                 </TouchableOpacity>
 
-                <Text style={styles.menuTitle}>Edit Profile Info</Text>
+                <Text style={styles.menuTitle}>{t('Edit Profile Info')}</Text>
 
                 <ScrollView style={styles.menuOptionsContainer} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
                   <View style={styles.profileHeader}>
                     <View style={styles.profileAvatarContainer}>
                       <View style={styles.profileAvatarBg}>
-                        <Icon name="person" color={colors.text} size={36} />
+                        <Icon name="person" color={colors.purpleAccent} size={36} />
                       </View>
                     </View>
                   </View>
 
                   <View style={{ marginBottom: 12 }}>
-                    <Text style={{ color: colors.textMuted, fontSize: 12, marginBottom: 4, fontWeight: '600' }}>Full Name</Text>
+                    <Text style={styles.profileInputLabel}>{t('Full Name')}</Text>
                     <TextInput
-                      style={{
-                        backgroundColor: colors.cardBackgroundLight,
-                        borderWidth: 1,
-                        borderColor: colors.border,
-                        borderRadius: 10,
-                        paddingHorizontal: 12,
-                        paddingVertical: 8,
-                        color: colors.text,
-                        fontSize: 14,
-                      }}
+                      style={styles.profileInput}
                       value={editName}
                       onChangeText={setEditName}
-                      placeholder="Enter full name"
+                      placeholder={t('Enter full name')}
                       placeholderTextColor={colors.textMuted}
                     />
                   </View>
 
                   <View style={{ marginBottom: 12 }}>
-                    <Text style={{ color: colors.textMuted, fontSize: 12, marginBottom: 4, fontWeight: '600' }}>Phone Number</Text>
+                    <Text style={styles.profileInputLabel}>{t('Phone Number')}</Text>
                     <TextInput
-                      style={{
-                        backgroundColor: colors.cardBackgroundLight,
-                        borderWidth: 1,
-                        borderColor: colors.border,
-                        borderRadius: 10,
-                        paddingHorizontal: 12,
-                        paddingVertical: 8,
-                        color: colors.text,
-                        fontSize: 14,
-                      }}
+                      style={styles.profileInput}
                       value={editPhone}
                       onChangeText={setEditPhone}
-                      placeholder="+1 (555) 000-0000"
+                      placeholder="+91 98765 43210"
                       placeholderTextColor={colors.textMuted}
                       keyboardType="phone-pad"
                     />
                   </View>
 
                   <View style={{ marginBottom: 20 }}>
-                    <Text style={{ color: colors.textMuted, fontSize: 12, marginBottom: 4, fontWeight: '600' }}>Email Address</Text>
+                    <Text style={styles.profileInputLabel}>{t('Email Address')}</Text>
                     <TextInput
-                      style={{
-                        backgroundColor: colors.cardBackgroundLight,
-                        borderWidth: 1,
-                        borderColor: colors.border,
-                        borderRadius: 10,
-                        paddingHorizontal: 12,
-                        paddingVertical: 8,
-                        color: colors.text,
-                        fontSize: 14,
-                      }}
+                      style={styles.profileInput}
                       value={editEmail}
                       onChangeText={setEditEmail}
-                      placeholder="user@example.com"
+                      placeholder="yourname@gmail.com"
                       placeholderTextColor={colors.textMuted}
                       keyboardType="email-address"
                       autoCapitalize="none"
@@ -1125,18 +1548,30 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({
                   <TouchableOpacity
                     style={[styles.primaryBtn, { backgroundColor: colors.purpleAccent }]}
                     onPress={async () => {
+                      const cleanName = editName.trim();
+                      const cleanEmail = (editEmail.trim() || profileData.email).toLowerCase();
+                      if (!cleanName) {
+                        showToast(t('Please enter your full name.'));
+                        return;
+                      }
+                      if (cleanEmail && !/^[a-z0-9._%+-]+@gmail\.com$/.test(cleanEmail)) {
+                        showToast(t('Please enter a valid @gmail.com address.'));
+                        return;
+                      }
+                      const existing = await Storage.getUserProfile();
                       const updated = {
-                        name: editName.trim() || profileData.name,
+                        ...existing,
+                        name: cleanName,
                         phone: editPhone.trim(),
-                        email: editEmail.trim() || profileData.email,
+                        email: cleanEmail,
                       };
-                      setProfileData(prev => ({ ...prev, ...updated }));
+                      setProfileData(prev => ({ ...prev, name: cleanName, phone: editPhone.trim(), email: cleanEmail }));
                       await Storage.setUserProfile(updated);
-                      showToast('Profile updated successfully!');
+                      showToast(t('Profile updated successfully!'));
                       setProfileView('menu');
                     }}
                   >
-                    <Text style={styles.primaryBtnText}>Save Changes</Text>
+                    <Text style={styles.primaryBtnText}>{t('Save Changes')}</Text>
                   </TouchableOpacity>
                 </ScrollView>
               </>
@@ -1148,71 +1583,163 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({
 
                 <View style={styles.subHeader}>
                   <Icon name="verified" color={colors.purpleAccent} size={20} />
-                  <Text style={styles.subHeaderTag}>AEPTTAS SHIELD SUBSCRIPTION</Text>
+                  <Text style={styles.subHeaderTag}>{t('AEPTTAS SHIELD SUBSCRIPTION')}</Text>
                 </View>
 
-                <Text style={styles.subMainTitle}>Security Subscription</Text>
+                <Text style={styles.subMainTitle}>{t('Security Subscription')}</Text>
                 <Text style={styles.subDescription}>
-                  Select your active protection plan for real-time mobile defense.
+                  {t('Select your active protection plan for real-time mobile defense.')}
                 </Text>
+
+                {/* Monthly / Yearly Billing Cycle Switch */}
+                <View
+                  style={{
+                    flexDirection: 'row',
+                    backgroundColor: colors.cardBackgroundLight,
+                    borderWidth: 1,
+                    borderColor: colors.border,
+                    borderRadius: 12,
+                    padding: 4,
+                    marginBottom: 14,
+                    width: '100%',
+                  }}
+                >
+                  {(['monthly', 'yearly'] as BillingCycle[]).map(cycle => {
+                    const isSelected = selectedBillingCycle === cycle;
+                    return (
+                      <TouchableOpacity
+                        key={cycle}
+                        style={{
+                          flex: 1,
+                          paddingVertical: 8,
+                          borderRadius: 9,
+                          alignItems: 'center',
+                          backgroundColor: isSelected ? colors.purpleAccent : 'transparent',
+                        }}
+                        onPress={() => setSelectedBillingCycle(cycle)}
+                        disabled={isSubscribingPlan}
+                      >
+                        <Text
+                          style={{
+                            color: isSelected ? '#ffffff' : colors.text,
+                            fontSize: 12,
+                            fontWeight: 'bold',
+                          }}
+                        >
+                          {cycle === 'monthly' ? t('Monthly') : t('Yearly (Save More)')}
+                        </Text>
+                      </TouchableOpacity>
+                    );
+                  })}
+                </View>
 
                 <ScrollView style={styles.menuOptionsContainer} showsVerticalScrollIndicator={false}>
                   <View style={styles.plansContainer}>
                     {/* Standard Shield Plan */}
-                    <TouchableOpacity
-                      style={[
-                        styles.planCard,
-                        activePlan === 'standard' && { borderColor: colors.cyanAccent, borderWidth: 2 }
-                      ]}
-                      onPress={() => {
-                        setActivePlan('standard');
-                        showToast('Switched to Standard Shield (₹299/mo)');
-                      }}
-                    >
-                      <View style={styles.planHeaderRow}>
-                        <Text style={styles.planName}>Standard Shield</Text>
-                        <Text style={styles.planPrice}>₹299/mo</Text>
-                      </View>
-                      <Text style={styles.planFeatures}>
-                        • Core APK Sandboxing{`\n`}• 2 Linked Child Devices{`\n`}• Basic Geo-tracking History
-                      </Text>
-                      {activePlan === 'standard' && (
-                        <View style={{ backgroundColor: colors.cyanAccent + '20', padding: 6, borderRadius: 6, marginTop: 8, alignItems: 'center' }}>
-                          <Text style={{ color: colors.cyanAccent, fontSize: 12, fontWeight: 'bold' }}>✓ CURRENT ACTIVE PLAN</Text>
-                        </View>
-                      )}
-                    </TouchableOpacity>
+                    {(() => {
+                      const std = BILLING_PLANS.standard;
+                      const displayRate =
+                        selectedBillingCycle === 'yearly'
+                          ? std.yearlyMonthlyRateInr
+                          : std.monthlyRateInr;
+                      const isActive =
+                        activePlan === 'standard' && activeBillingCycle === selectedBillingCycle;
+                      return (
+                        <TouchableOpacity
+                          style={[
+                            styles.planCard,
+                            activePlan === 'standard' && { borderColor: infoAccent, borderWidth: 2 },
+                            isSubscribingPlan && { opacity: 0.7 },
+                          ]}
+                          disabled={isSubscribingPlan}
+                          onPress={() => handleSelectPlan('standard')}
+                        >
+                          <View style={styles.planHeaderRow}>
+                            <Text style={styles.planName}>{t('Standard Shield')}</Text>
+                            <View style={{ alignItems: 'flex-end' }}>
+                              <Text style={[styles.planPrice, { color: infoAccent }]}>₹{displayRate}/mo</Text>
+                              <Text style={{ color: colors.textMuted, fontSize: 10 }}>
+                                {selectedBillingCycle === 'yearly'
+                                  ? `₹${std.yearlyTotalInr}/yr • ${t('Monthly rate ₹19')}`
+                                  : `${t('Yearly ₹9/mo')} (₹${std.yearlyTotalInr}/yr)`}
+                              </Text>
+                            </View>
+                          </View>
+                          <Text style={styles.planFeatures}>
+                            • {t('Core APK Sandboxing')}{`\n`}• {t('2 Linked Child Devices')}{`\n`}• {t('Basic Geo-tracking History')}
+                          </Text>
+                          {isActive ? (
+                            <View style={{ backgroundColor: infoAccent + '20', padding: 6, borderRadius: 6, marginTop: 8, alignItems: 'center' }}>
+                              <Text style={{ color: infoAccent, fontSize: 12, fontWeight: 'bold' }}>{t('✓ CURRENT ACTIVE PLAN')}</Text>
+                            </View>
+                          ) : (
+                            <View style={{ backgroundColor: infoAccent + '14', padding: 6, borderRadius: 6, marginTop: 8, alignItems: 'center' }}>
+                              <Text style={{ color: infoAccent, fontSize: 11, fontWeight: 'bold' }}>
+                                {selectedBillingCycle === 'yearly'
+                                  ? `${t('Activate Yearly')} (₹${std.yearlyTotalInr})`
+                                  : `${t('Activate Monthly')} (₹${std.monthlyRateInr})`}
+                              </Text>
+                            </View>
+                          )}
+                        </TouchableOpacity>
+                      );
+                    })()}
 
-                    {/* Premium Plan */}
-                    <TouchableOpacity
-                      style={[
-                        styles.planCard,
-                        styles.planCardElite,
-                        activePlan === 'premium' && { borderColor: colors.purpleAccent, borderWidth: 2 }
-                      ]}
-                      onPress={() => {
-                        setActivePlan('premium');
-                        showToast('Switched to Premium Protection (₹599/mo)');
-                      }}
-                    >
-                      <View style={styles.eliteBadgeRow}>
-                        <View style={styles.eliteBadge}>
-                          <Text style={styles.eliteBadgeText}>MOST POPULAR</Text>
-                        </View>
-                      </View>
-                      <View style={styles.planHeaderRow}>
-                        <Text style={[styles.planName, { color: colors.cyanAccent }]}>Premium Protection</Text>
-                        <Text style={[styles.planPrice, { color: colors.cyanAccent }]}>₹599/mo</Text>
-                      </View>
-                      <Text style={[styles.planFeatures, { color: '#e2e8f0' }]}>
-                        • Infinite Sandbox Telemetry{`\n`}• Unlimited Child Device Links{`\n`}• Secure VIP VPN Access{`\n`}• Live 24/7 Threat Intelligence
-                      </Text>
-                      {activePlan === 'premium' && (
-                        <View style={{ backgroundColor: colors.purpleAccent + '30', padding: 6, borderRadius: 6, marginTop: 8, alignItems: 'center' }}>
-                          <Text style={{ color: '#c084fc', fontSize: 12, fontWeight: 'bold' }}>✓ CURRENT ACTIVE PLAN</Text>
-                        </View>
-                      )}
-                    </TouchableOpacity>
+                    {/* Premium Shield Plan */}
+                    {(() => {
+                      const prem = BILLING_PLANS.premium;
+                      const displayRate =
+                        selectedBillingCycle === 'yearly'
+                          ? prem.yearlyMonthlyRateInr
+                          : prem.monthlyRateInr;
+                      const isActive =
+                        activePlan === 'premium' && activeBillingCycle === selectedBillingCycle;
+                      return (
+                        <TouchableOpacity
+                          style={[
+                            styles.planCard,
+                            styles.planCardElite,
+                            activePlan === 'premium' && { borderColor: colors.purpleAccent, borderWidth: 2 },
+                            isSubscribingPlan && { opacity: 0.7 },
+                          ]}
+                          disabled={isSubscribingPlan}
+                          onPress={() => handleSelectPlan('premium')}
+                        >
+                          <View style={styles.eliteBadgeRow}>
+                            <View style={styles.eliteBadge}>
+                              <Text style={styles.eliteBadgeText}>{t('MOST POPULAR')}</Text>
+                            </View>
+                          </View>
+                          <View style={styles.planHeaderRow}>
+                            <Text style={[styles.planName, { color: colors.purpleAccent }]}>{t('Premium Shield')}</Text>
+                            <View style={{ alignItems: 'flex-end' }}>
+                              <Text style={[styles.planPrice, { color: colors.purpleAccent }]}>₹{displayRate}/mo</Text>
+                              <Text style={{ color: colors.textMuted, fontSize: 10 }}>
+                                {selectedBillingCycle === 'yearly'
+                                  ? `₹${prem.yearlyTotalInr}/yr • ${t('Monthly rate ₹30')}`
+                                  : `${t('Yearly ₹25/mo')} (₹${prem.yearlyTotalInr}/yr)`}
+                              </Text>
+                            </View>
+                          </View>
+                          <Text style={styles.planFeatures}>
+                            • {t('Infinite Sandbox Telemetry')}{`\n`}• {t('Unlimited Child Device Links')}{`\n`}• {t('Secure VIP VPN Access')}{`\n`}• {t('Live 24/7 Threat Intelligence')}
+                          </Text>
+                          {isActive ? (
+                            <View style={{ backgroundColor: colors.purpleAccent + '20', padding: 6, borderRadius: 6, marginTop: 8, alignItems: 'center' }}>
+                              <Text style={{ color: colors.purpleAccent, fontSize: 12, fontWeight: 'bold' }}>{t('✓ CURRENT ACTIVE PLAN')}</Text>
+                            </View>
+                          ) : (
+                            <View style={{ backgroundColor: colors.purpleAccent + '14', padding: 6, borderRadius: 6, marginTop: 8, alignItems: 'center' }}>
+                              <Text style={{ color: colors.purpleAccent, fontSize: 11, fontWeight: 'bold' }}>
+                                {selectedBillingCycle === 'yearly'
+                                  ? `${t('Activate Yearly')} (₹${prem.yearlyTotalInr})`
+                                  : `${t('Activate Monthly')} (₹${prem.monthlyRateInr})`}
+                              </Text>
+                            </View>
+                          )}
+                        </TouchableOpacity>
+                      );
+                    })()}
                   </View>
                 </ScrollView>
               </>
@@ -1222,52 +1749,137 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({
                   <Icon name="arrow-back" color={colors.text} size={16} />
                 </TouchableOpacity>
 
-                <Text style={styles.menuTitle}>Orders & Payments</Text>
+                <Text style={styles.menuTitle}>{t('Orders & Payments')}</Text>
 
                 <ScrollView style={styles.menuOptionsContainer} showsVerticalScrollIndicator={false}>
-                  <Text style={{ color: colors.textMuted, fontSize: 12, fontWeight: 'bold', marginBottom: 8 }}>PAYMENT METHODS</Text>
-                  
-                  <View style={[styles.menuOptionBtn, { marginBottom: 8, justifyContent: 'space-between' }]}>
-                    <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-                      <Icon name="credit-card" color={colors.cyanAccent} size={20} />
-                      <Text style={[styles.menuOptionText, { marginLeft: 10 }]}>Visa ending in 4242</Text>
-                    </View>
-                    <Text style={{ color: colors.greenSuccess, fontSize: 11, fontWeight: 'bold' }}>DEFAULT</Text>
-                  </View>
+                  <Text style={{ color: colors.textMuted, fontSize: 12, fontWeight: 'bold', marginBottom: 8 }}>{t('PAYMENT METHODS')}</Text>
 
-                  <View style={[styles.menuOptionBtn, { marginBottom: 16, justifyContent: 'space-between' }]}>
-                    <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                  <TouchableOpacity
+                    style={[
+                      styles.menuOptionBtn,
+                      { marginBottom: 8, justifyContent: 'space-between' },
+                      selectedPaymentMethod === 'card' && { borderColor: infoAccent, borderWidth: 1.5 },
+                    ]}
+                    onPress={() => {
+                      setSelectedPaymentMethod('card');
+                      AsyncStorage.setItem('@aepttas_payment_method', 'card').catch(() => {});
+                      showToast(t('Default payment set to Visa ending in 4242'));
+                    }}
+                  >
+                    <View style={{ flexDirection: 'row', alignItems: 'center', flex: 1 }}>
+                      <Icon name="credit-card" color={infoAccent} size={20} />
+                      <Text style={[styles.menuOptionText, { marginLeft: 10 }]}>{t('Visa ending in 4242')}</Text>
+                    </View>
+                    {selectedPaymentMethod === 'card' ? (
+                      <Text style={{ color: colors.greenSuccess, fontSize: 11, fontWeight: 'bold' }}>{t('DEFAULT')}</Text>
+                    ) : (
+                      <Text style={{ color: colors.textMuted, fontSize: 11 }}>{t('Tap to select')}</Text>
+                    )}
+                  </TouchableOpacity>
+
+                  <TouchableOpacity
+                    style={[
+                      styles.menuOptionBtn,
+                      { marginBottom: 16, justifyContent: 'space-between' },
+                      selectedPaymentMethod === 'upi' && { borderColor: colors.purpleAccent, borderWidth: 1.5 },
+                    ]}
+                    onPress={() => {
+                      setSelectedPaymentMethod('upi');
+                      AsyncStorage.setItem('@aepttas_payment_method', 'upi').catch(() => {});
+                      showToast('Default payment set to UPI (aepttas@okaxis)');
+                    }}
+                  >
+                    <View style={{ flexDirection: 'row', alignItems: 'center', flex: 1 }}>
                       <Icon name="account-balance-wallet" color={colors.purpleAccent} size={20} />
                       <Text style={[styles.menuOptionText, { marginLeft: 10 }]}>UPI (aepttas@okaxis)</Text>
                     </View>
-                    <Icon name="check" color={colors.cyanAccent} size={16} />
+                    {selectedPaymentMethod === 'upi' ? (
+                      <Text style={{ color: colors.greenSuccess, fontSize: 11, fontWeight: 'bold' }}>{t('DEFAULT')}</Text>
+                    ) : (
+                      <Text style={{ color: colors.textMuted, fontSize: 11 }}>{t('Tap to select')}</Text>
+                    )}
+                  </TouchableOpacity>
+
+                  <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
+                    <Text style={{ color: colors.textMuted, fontSize: 12, fontWeight: 'bold' }}>{t('ORDER & PAYMENT HISTORY')}</Text>
+                    <TouchableOpacity onPress={refreshBillingOrders}>
+                      <Text style={{ color: infoAccent, fontSize: 11, fontWeight: 'bold' }}>{t('Refresh')}</Text>
+                    </TouchableOpacity>
                   </View>
 
-                  <Text style={{ color: colors.textMuted, fontSize: 12, fontWeight: 'bold', marginBottom: 8 }}>RECENT INVOICES</Text>
+                  {isLoadingOrders ? (
+                    <View style={{ paddingVertical: 24, alignItems: 'center' }}>
+                      <ActivityIndicator size="small" color={colors.purpleAccent} />
+                      <Text style={{ color: colors.textMuted, fontSize: 12, marginTop: 8 }}>{t('Loading payment history...')}</Text>
+                    </View>
+                  ) : billingOrders.length === 0 ? (
+                    <View style={[styles.planCard, { padding: 16, alignItems: 'center', marginBottom: 16 }]}>
+                      <Icon name="receipt" color={colors.textMuted} size={28} />
+                      <Text style={{ color: colors.text, fontWeight: 'bold', fontSize: 13, marginTop: 8 }}>
+                        {t('No Orders or Payments Yet')}
+                      </Text>
+                      <Text style={{ color: colors.textMuted, fontSize: 12, textAlign: 'center', marginTop: 4, marginBottom: 12 }}>
+                        {t('Choose a Standard Shield or Premium Shield plan in Subscription to activate and view real invoices here.')}
+                      </Text>
+                      <TouchableOpacity
+                        style={[styles.primaryBtn, { backgroundColor: colors.purpleAccent, width: '100%' }]}
+                        onPress={() => setProfileView('subscription')}
+                      >
+                        <Text style={styles.primaryBtnText}>{t('View Subscription Plans')}</Text>
+                      </TouchableOpacity>
+                    </View>
+                  ) : (
+                    billingOrders.map(order => {
+                      const isExpanded = expandedOrderInvoice === order.invoice_number;
+                      const formattedDate = (() => {
+                        try {
+                          const d = new Date(order.created_at);
+                          return isNaN(d.getTime()) ? order.created_at : d.toLocaleString();
+                        } catch {
+                          return order.created_at;
+                        }
+                      })();
+                      return (
+                        <TouchableOpacity
+                          key={order.invoice_number}
+                          activeOpacity={0.8}
+                          style={[styles.planCard, { marginBottom: 10, padding: 12 }]}
+                          onPress={() => setExpandedOrderInvoice(isExpanded ? null : order.invoice_number)}
+                        >
+                          <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+                            <Text style={{ color: colors.text, fontWeight: 'bold', fontSize: 13 }}>{order.invoice_number}</Text>
+                            <Text style={{ color: colors.greenSuccess, fontWeight: 'bold', fontSize: 12 }}>{t(order.status || 'PAID')}</Text>
+                          </View>
+                          <Text style={{ color: colors.textMuted, fontSize: 12, marginTop: 3 }}>
+                            {t(order.plan_name)} • {order.billing_cycle === 'yearly' ? t('Yearly') : t('Monthly')} (₹{order.monthly_rate_inr}/mo)
+                          </Text>
+                          <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 6 }}>
+                            <Text style={{ color: colors.textMuted, fontSize: 11 }}>{formattedDate}</Text>
+                            <Text style={{ color: infoAccent, fontWeight: 'bold', fontSize: 13 }}>
+                              ₹{Number(order.amount_paid_inr).toFixed(2)}
+                            </Text>
+                          </View>
 
-                  <View style={[styles.planCard, { marginBottom: 8, padding: 12 }]}>
-                    <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-                      <Text style={{ color: colors.text, fontWeight: 'bold', fontSize: 13 }}>#INV-2026-089</Text>
-                      <Text style={{ color: colors.greenSuccess, fontWeight: 'bold', fontSize: 12 }}>PAID</Text>
-                    </View>
-                    <Text style={{ color: colors.textMuted, fontSize: 11, marginTop: 2 }}>Premium Security Subscription (Monthly)</Text>
-                    <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: 6 }}>
-                      <Text style={{ color: colors.textMuted, fontSize: 11 }}>Date: 15 Sep 2026</Text>
-                      <Text style={{ color: colors.cyanAccent, fontWeight: 'bold', fontSize: 13 }}>₹599.00</Text>
-                    </View>
-                  </View>
-
-                  <View style={[styles.planCard, { marginBottom: 16, padding: 12 }]}>
-                    <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-                      <Text style={{ color: colors.text, fontWeight: 'bold', fontSize: 13 }}>#INV-2026-042</Text>
-                      <Text style={{ color: colors.greenSuccess, fontWeight: 'bold', fontSize: 12 }}>PAID</Text>
-                    </View>
-                    <Text style={{ color: colors.textMuted, fontSize: 11, marginTop: 2 }}>Standard Setup & Verification</Text>
-                    <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: 6 }}>
-                      <Text style={{ color: colors.textMuted, fontSize: 11 }}>Date: 15 Aug 2026</Text>
-                      <Text style={{ color: colors.cyanAccent, fontWeight: 'bold', fontSize: 13 }}>₹299.00</Text>
-                    </View>
-                  </View>
+                          {isExpanded && (
+                            <View style={{ marginTop: 10, paddingTop: 10, borderTopWidth: 1, borderTopColor: colors.border }}>
+                              <Text style={{ color: colors.textMuted, fontSize: 11, marginBottom: 3 }}>
+                                {t('Transaction ID')}: <Text style={{ color: colors.text, fontWeight: '600' }}>{order.transaction_id}</Text>
+                              </Text>
+                              <Text style={{ color: colors.textMuted, fontSize: 11, marginBottom: 3 }}>
+                                {t('Payment Method')}: <Text style={{ color: colors.text, fontWeight: '600' }}>{order.payment_label}</Text>
+                              </Text>
+                              <Text style={{ color: colors.textMuted, fontSize: 11, marginBottom: 3 }}>
+                                {t('Account')}: <Text style={{ color: colors.text, fontWeight: '600' }}>{order.user_email || profileData.email}</Text>
+                              </Text>
+                              <Text style={{ color: colors.textMuted, fontSize: 11 }}>
+                                {t('Billing Total')}: <Text style={{ color: colors.greenSuccess, fontWeight: '700' }}>₹{Number(order.amount_paid_inr).toFixed(2)} ({order.billing_cycle === 'yearly' ? t('Yearly') : t('Monthly')})</Text>
+                              </Text>
+                            </View>
+                          )}
+                        </TouchableOpacity>
+                      );
+                    })
+                  )}
                 </ScrollView>
               </>
             ) : profileView === 'feedback' ? (
@@ -1276,11 +1888,11 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({
                   <Icon name="arrow-back" color={colors.text} size={16} />
                 </TouchableOpacity>
 
-                <Text style={styles.menuTitle}>Send App Feedback</Text>
+                <Text style={styles.menuTitle}>{t('Send App Feedback')}</Text>
 
                 <ScrollView style={styles.menuOptionsContainer} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
-                  <Text style={{ color: colors.textMuted, fontSize: 13, marginBottom: 12 }}>
-                    How would you rate your experience with Aepttas Shield?
+                  <Text style={{ color: colors.textMuted, fontSize: 13, marginBottom: 12, textAlign: 'center' }}>
+                    {t('How would you rate your experience with Aepttas Shield?')}
                   </Text>
 
                   {/* Star Rating */}
@@ -1293,47 +1905,48 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({
                       >
                         <Icon
                           name="star"
-                          color={star <= feedbackRating ? '#FBBF24' : colors.textMuted}
+                          color={star <= feedbackRating ? '#f59e0b' : (mode === 'dark' ? colors.textMuted : '#cbd5e1')}
                           size={32}
                         />
                       </TouchableOpacity>
                     ))}
                   </View>
 
-                  <Text style={{ color: colors.textMuted, fontSize: 12, marginBottom: 6, fontWeight: '600' }}>Your Feedback / Feature Requests</Text>
+                  <Text style={styles.profileInputLabel}>{t('Your Feedback / Feature Requests')}</Text>
                   <TextInput
-                    style={{
-                      backgroundColor: colors.cardBackgroundLight,
-                      borderWidth: 1,
-                      borderColor: colors.border,
-                      borderRadius: 10,
-                      padding: 12,
-                      color: colors.text,
-                      fontSize: 14,
-                      minHeight: 100,
-                      textAlignVertical: 'top',
-                      marginBottom: 20,
-                    }}
+                    style={[
+                      styles.profileInput,
+                      { padding: 12, minHeight: 100, textAlignVertical: 'top', marginBottom: 16 },
+                    ]}
                     value={feedbackText}
                     onChangeText={setFeedbackText}
-                    placeholder="Tell us what you like or how we can improve..."
+                    placeholder={t('Tell us what you like or how we can improve...')}
                     placeholderTextColor={colors.textMuted}
                     multiline
                   />
 
+                  {!!lastFeedbackNote && (
+                    <Text style={{ color: colors.textMuted, fontSize: 11, marginBottom: 12 }}>
+                      {lastFeedbackNote}
+                    </Text>
+                  )}
+
                   <TouchableOpacity
                     style={[styles.primaryBtn, { backgroundColor: colors.greenSuccess }]}
-                    onPress={() => {
+                    onPress={async () => {
                       if (!feedbackText.trim()) {
-                        showToast('Please enter your feedback comments.');
+                        showToast(t('Please enter your feedback comments.'));
                         return;
                       }
-                      showToast('Thank you! Your feedback was submitted.');
+                      const note = `Last submitted (${feedbackRating}/5 ★): "${feedbackText.trim().slice(0, 60)}"`;
+                      setLastFeedbackNote(note);
+                      await AsyncStorage.setItem('@aepttas_last_feedback', note).catch(() => {});
+                      showToast(t('Thank you! Your feedback was submitted.'));
                       setFeedbackText('');
                       setProfileView('menu');
                     }}
                   >
-                    <Text style={styles.primaryBtnText}>Submit Feedback</Text>
+                    <Text style={styles.primaryBtnText}>{t('Submit Feedback')}</Text>
                   </TouchableOpacity>
                 </ScrollView>
               </>
@@ -1343,25 +1956,25 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({
                   <Icon name="arrow-back" color={colors.text} size={16} />
                 </TouchableOpacity>
 
-                <Text style={styles.menuTitle}>Help & Support FAQ</Text>
+                <Text style={styles.menuTitle}>{t('Help & Support FAQ')}</Text>
 
                 <ScrollView style={styles.menuOptionsContainer} showsVerticalScrollIndicator={false}>
                   {[
                     {
-                      q: 'How does real-time APK scanning work?',
-                      a: 'Shield continuously watches for new package installations and downloads, analyzing binary permissions and signatures directly on your device.',
+                      q: t('How does real-time APK scanning work?'),
+                      a: t('Shield continuously watches for new package installations and downloads, analyzing binary permissions and signatures directly on your device.'),
                     },
                     {
-                      q: 'How do I link a child device?',
-                      a: 'Open Parental Control on this parent app to see your 6-digit Linking Code, then enter that code on your child device when choosing Child Device Mode.',
+                      q: t('How do I link a child device?'),
+                      a: t('Open Parental Control on this parent app to see your 6-digit Linking Code, then enter that code on your child device when choosing Child Device Mode.'),
                     },
                     {
-                      q: 'How does Geo-Tracking work?',
-                      a: 'Geo-Tracking provides real-time GPS telemetry and safe zones (home, school), notifying you when a child device enters or leaves boundaries.',
+                      q: t('How does Geo-Tracking work?'),
+                      a: t('Geo-Tracking provides real-time GPS telemetry and safe zones (home, school), notifying you when a child device enters or leaves boundaries.'),
                     },
                     {
-                      q: 'What should I do if a threat is detected?',
-                      a: 'You can immediately Quarantine or Force Uninstall the malicious application directly from the Malware Analysis screen.',
+                      q: t('What should I do if a threat is detected?'),
+                      a: t('You can immediately Quarantine or Force Uninstall the malicious application directly from the Malware Analysis screen.'),
                     },
                   ].map((faq, idx) => {
                     const isExpanded = expandedFaq === idx;
@@ -1373,8 +1986,8 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({
                         activeOpacity={0.7}
                       >
                         <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-                          <Text style={{ color: colors.text, fontSize: 13, fontWeight: 'bold', flex: 1 }}>{faq.q}</Text>
-                          <Icon name={isExpanded ? 'expand-less' : 'expand-more'} color={colors.cyanAccent} size={20} />
+                          <Text style={{ color: colors.text, fontSize: 13, fontWeight: 'bold', flex: 1, paddingRight: 8 }}>{faq.q}</Text>
+                          <Icon name={isExpanded ? 'expand-less' : 'expand-more'} color={infoAccent} size={20} />
                         </View>
                         {isExpanded && (
                           <Text style={{ color: colors.textMuted, fontSize: 12, marginTop: 8, lineHeight: 18 }}>
@@ -1386,11 +1999,22 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({
                   })}
 
                   <TouchableOpacity
-                    style={[styles.menuOptionBtn, { backgroundColor: colors.purpleAccent + '20', borderColor: colors.purpleAccent, marginTop: 10 }]}
-                    onPress={() => showToast('Connecting to 24/7 Security Support...')}
+                    style={[
+                      styles.menuOptionBtn,
+                      {
+                        backgroundColor: colors.purpleAccent + '14',
+                        borderColor: colors.purpleAccent + '66',
+                        marginTop: 6,
+                      },
+                    ]}
+                    onPress={() => {
+                      Linking.openURL('mailto:support@aepttas.com?subject=Aepttas%20Shield%20Support').catch(() => {
+                        showToast('Contact support at support@aepttas.com');
+                      });
+                    }}
                   >
                     <Icon name="chat" color={colors.purpleAccent} size={20} />
-                    <Text style={[styles.menuOptionText, { color: colors.purpleAccent, fontWeight: 'bold' }]}>Contact 24/7 Support</Text>
+                    <Text style={[styles.menuOptionText, { color: colors.purpleAccent, fontWeight: 'bold' }]}>{t('Contact 24/7 Support')}</Text>
                     <Icon name="arrow-forward" color={colors.purpleAccent} size={16} />
                   </TouchableOpacity>
                 </ScrollView>
@@ -1401,93 +2025,142 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({
                   <Icon name="arrow-back" color={colors.text} size={16} />
                 </TouchableOpacity>
 
-                <Text style={styles.menuTitle}>Settings</Text>
+                <Text style={styles.menuTitle}>{t('Settings')}</Text>
 
                 <ScrollView style={styles.menuOptionsContainer} showsVerticalScrollIndicator={false}>
                   {/* 1. Dark / Light Mode */}
-                  <TouchableOpacity style={styles.menuOptionBtn} onPress={toggleTheme}>
-                    <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-                      <Icon name={mode === 'dark' ? 'dark-mode' : 'light-mode'} color={colors.cyanAccent} size={20} />
-                      <Text style={styles.menuOptionText}>Dark / Light Mode</Text>
+                  <TouchableOpacity style={[styles.menuOptionBtn, { justifyContent: 'space-between' }]} onPress={toggleTheme}>
+                    <View style={{ flexDirection: 'row', alignItems: 'center', flex: 1 }}>
+                      <Icon name={mode === 'dark' ? 'dark-mode' : 'light-mode'} color={infoAccent} size={20} />
+                      <Text style={styles.menuOptionText}>{t('Dark / Light Mode')}</Text>
                     </View>
-                    <View style={{ backgroundColor: colors.cyanAccent + '20', paddingHorizontal: 8, paddingVertical: 3, borderRadius: 6 }}>
-                      <Text style={{ color: colors.cyanAccent, fontWeight: 'bold', fontSize: 11 }}>
+                    <View style={{ backgroundColor: infoAccent + '20', paddingHorizontal: 10, paddingVertical: 4, borderRadius: 6 }}>
+                      <Text style={{ color: infoAccent, fontWeight: 'bold', fontSize: 11 }}>
                         {mode.toUpperCase()}
                       </Text>
                     </View>
                   </TouchableOpacity>
 
-                  {/* 2. Account */}
+                  {/* 2. Push Notifications */}
+                  <View style={[styles.menuOptionBtn, { justifyContent: 'space-between', paddingVertical: 10 }]}>
+                    <View style={{ flexDirection: 'row', alignItems: 'center', flex: 1 }}>
+                      <Icon name="notifications" color={colors.purpleAccent} size={20} />
+                      <Text style={styles.menuOptionText}>{t('Push Notifications')}</Text>
+                    </View>
+                    <Switch
+                      value={pushEnabled}
+                      onValueChange={(val) => {
+                        setPushEnabled(val);
+                        AsyncStorage.setItem('@aepttas_push_enabled', val ? 'true' : 'false').catch(() => {});
+                      }}
+                      trackColor={{ false: colors.border, true: colors.purpleAccent + '88' }}
+                      thumbColor={pushEnabled ? colors.purpleAccent : colors.textMuted}
+                    />
+                  </View>
+
+                  {/* 3. Email Alerts */}
+                  <View style={[styles.menuOptionBtn, { justifyContent: 'space-between', paddingVertical: 10 }]}>
+                    <View style={{ flexDirection: 'row', alignItems: 'center', flex: 1 }}>
+                      <Icon name="mark-email-read" color={infoAccent} size={20} />
+                      <Text style={styles.menuOptionText}>{t('Email Alerts')}</Text>
+                    </View>
+                    <Switch
+                      value={emailAlertsEnabled}
+                      onValueChange={(val) => {
+                        setEmailAlertsEnabled(val);
+                        AsyncStorage.setItem('@aepttas_email_alerts', val ? 'true' : 'false').catch(() => {});
+                      }}
+                      trackColor={{ false: colors.border, true: infoAccent + '88' }}
+                      thumbColor={emailAlertsEnabled ? infoAccent : colors.textMuted}
+                    />
+                  </View>
+
+                  {/* 4. Account */}
                   <TouchableOpacity style={styles.menuOptionBtn} onPress={() => setProfileView('account')}>
-                    <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                    <View style={{ flexDirection: 'row', alignItems: 'center', flex: 1 }}>
                       <Icon name="person" color={colors.purpleAccent} size={20} />
-                      <Text style={styles.menuOptionText}>Account</Text>
+                      <Text style={styles.menuOptionText}>{t('Account')}</Text>
                     </View>
                     <Icon name="arrow-forward" color={colors.textMuted} size={16} />
                   </TouchableOpacity>
 
-                  {/* 3. Password */}
+                  {/* 5. Password */}
                   <TouchableOpacity style={styles.menuOptionBtn} onPress={() => setProfileView('password_info')}>
-                    <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                    <View style={{ flexDirection: 'row', alignItems: 'center', flex: 1 }}>
                       <Icon name="vpn-key" color={colors.greenSuccess} size={20} />
-                      <Text style={styles.menuOptionText}>Password</Text>
+                      <Text style={styles.menuOptionText}>{t('Password')}</Text>
                     </View>
                     <Icon name="arrow-forward" color={colors.textMuted} size={16} />
                   </TouchableOpacity>
 
-                  {/* 4. Change Password */}
+                  {/* 6. Change Password */}
                   <TouchableOpacity style={styles.menuOptionBtn} onPress={() => {
                     setCurrentPassword('');
                     setNewPassword('');
                     setConfirmPassword('');
+                    setChangePwdError('');
                     setProfileView('change_password');
                   }}>
-                    <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                    <View style={{ flexDirection: 'row', alignItems: 'center', flex: 1 }}>
                       <Icon name="lock" color={colors.orangeWarning} size={20} />
-                      <Text style={styles.menuOptionText}>Change Password</Text>
+                      <Text style={styles.menuOptionText}>{t('Change Password')}</Text>
                     </View>
                     <Icon name="arrow-forward" color={colors.textMuted} size={16} />
                   </TouchableOpacity>
 
-                  {/* 5. Email */}
+                  {/* 7. Email */}
                   <TouchableOpacity style={styles.menuOptionBtn} onPress={() => setProfileView('email_info')}>
-                    <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-                      <Icon name="email" color={colors.cyanAccent} size={20} />
-                      <Text style={styles.menuOptionText}>Email</Text>
+                    <View style={{ flexDirection: 'row', alignItems: 'center', flex: 1 }}>
+                      <Icon name="email" color={infoAccent} size={20} />
+                      <Text style={styles.menuOptionText}>{t('Email')}</Text>
                     </View>
                     <Icon name="arrow-forward" color={colors.textMuted} size={16} />
                   </TouchableOpacity>
 
-                  {/* 6. Change Email */}
+                  {/* 8. Change Email */}
                   <TouchableOpacity style={styles.menuOptionBtn} onPress={() => {
                     setNewEmail('');
                     setChangeEmailPassword('');
                     setProfileView('change_email');
                   }}>
-                    <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                    <View style={{ flexDirection: 'row', alignItems: 'center', flex: 1 }}>
                       <Icon name="contact-mail" color={colors.purpleAccent} size={20} />
-                      <Text style={styles.menuOptionText}>Change Email</Text>
+                      <Text style={styles.menuOptionText}>{t('Change Email')}</Text>
                     </View>
                     <Icon name="arrow-forward" color={colors.textMuted} size={16} />
                   </TouchableOpacity>
 
-                  {/* 7. Language */}
+                  {/* 9. Language */}
                   <TouchableOpacity style={styles.menuOptionBtn} onPress={() => setProfileView('language')}>
-                    <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                    <View style={{ flexDirection: 'row', alignItems: 'center', flex: 1 }}>
                       <Icon name="language" color={colors.greenSuccess} size={20} />
-                      <Text style={styles.menuOptionText}>Language</Text>
+                      <Text style={styles.menuOptionText}>{t('Language')}</Text>
                     </View>
                     <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-                      <Text style={{ color: colors.textMuted, fontSize: 12, marginRight: 6 }}>{selectedLanguage}</Text>
+                      <Text style={{ color: colors.textMuted, fontSize: 12, marginRight: 6 }}>{languageName}</Text>
                       <Icon name="arrow-forward" color={colors.textMuted} size={16} />
                     </View>
                   </TouchableOpacity>
 
-                  {/* 8. Log Out */}
-                  <TouchableOpacity style={[styles.menuOptionBtn, { borderColor: 'rgba(239, 68, 68, 0.4)', marginTop: 14 }]} onPress={() => { setShowProfileModal(false); onSignOut(); }}>
-                    <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                  {/* 10. Log Out */}
+                  <TouchableOpacity
+                    style={[
+                      styles.menuOptionBtn,
+                      {
+                        borderColor: colors.redDanger + '66',
+                        backgroundColor: colors.redDanger + '10',
+                        marginTop: 8,
+                      },
+                    ]}
+                    onPress={() => {
+                      setShowProfileModal(false);
+                      setProfileView('menu');
+                      onSignOut();
+                    }}
+                  >
+                    <View style={{ flexDirection: 'row', alignItems: 'center', flex: 1 }}>
                       <Icon name="exit-to-app" color={colors.redDanger} size={20} />
-                      <Text style={[styles.menuOptionText, { color: colors.redDanger }]}>Log Out</Text>
+                      <Text style={[styles.menuOptionText, { color: colors.redDanger }]}>{t('Log Out')}</Text>
                     </View>
                     <Icon name="arrow-forward" color={colors.redDanger} size={16} />
                   </TouchableOpacity>
@@ -1499,32 +2172,32 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({
                   <Icon name="arrow-back" color={colors.text} size={16} />
                 </TouchableOpacity>
 
-                <Text style={styles.menuTitle}>Account Details</Text>
+                <Text style={styles.menuTitle}>{t('Account Details')}</Text>
 
                 <ScrollView style={styles.menuOptionsContainer} showsVerticalScrollIndicator={false}>
                   <View style={[styles.planCard, { borderColor: colors.purpleAccent + '40', marginBottom: 12 }]}>
-                    <Text style={{ color: colors.textMuted, fontSize: 12, marginBottom: 2 }}>Account Name</Text>
+                    <Text style={{ color: colors.textMuted, fontSize: 12, marginBottom: 2 }}>{t('Account Name')}</Text>
                     <Text style={{ color: colors.text, fontSize: 15, fontWeight: 'bold' }}>{profileData.name || 'Parent User'}</Text>
                   </View>
 
                   <View style={[styles.planCard, { borderColor: colors.border, marginBottom: 12 }]}>
-                    <Text style={{ color: colors.textMuted, fontSize: 12, marginBottom: 2 }}>Registered Email</Text>
+                    <Text style={{ color: colors.textMuted, fontSize: 12, marginBottom: 2 }}>{t('Registered Email')}</Text>
                     <Text style={{ color: colors.text, fontSize: 15, fontWeight: 'bold' }}>{profileData.email || 'No email registered'}</Text>
                   </View>
 
                   <View style={[styles.planCard, { borderColor: colors.border, marginBottom: 12 }]}>
-                    <Text style={{ color: colors.textMuted, fontSize: 12, marginBottom: 2 }}>Phone Number</Text>
-                    <Text style={{ color: colors.text, fontSize: 15, fontWeight: 'bold' }}>{profileData.phone || 'Not provided'}</Text>
+                    <Text style={{ color: colors.textMuted, fontSize: 12, marginBottom: 2 }}>{t('Phone Number')}</Text>
+                    <Text style={{ color: colors.text, fontSize: 15, fontWeight: 'bold' }}>{profileData.phone || t('Not provided')}</Text>
                   </View>
 
                   <View style={[styles.planCard, { borderColor: colors.border, marginBottom: 12 }]}>
-                    <Text style={{ color: colors.textMuted, fontSize: 12, marginBottom: 2 }}>Account Role</Text>
-                    <Text style={{ color: colors.purpleAccent, fontSize: 15, fontWeight: 'bold' }}>Parent Administrator (Full Access)</Text>
+                    <Text style={{ color: colors.textMuted, fontSize: 12, marginBottom: 2 }}>{t('Account Role')}</Text>
+                    <Text style={{ color: colors.purpleAccent, fontSize: 15, fontWeight: 'bold' }}>{t('Parent Administrator (Full Access)')}</Text>
                   </View>
 
                   <View style={[styles.planCard, { borderColor: colors.border, marginBottom: 16 }]}>
-                    <Text style={{ color: colors.textMuted, fontSize: 12, marginBottom: 2 }}>Security Status</Text>
-                    <Text style={{ color: colors.greenSuccess, fontSize: 15, fontWeight: 'bold' }}>Active • 2FA Protected</Text>
+                    <Text style={{ color: colors.textMuted, fontSize: 12, marginBottom: 2 }}>{t('Security Status')}</Text>
+                    <Text style={{ color: colors.greenSuccess, fontSize: 15, fontWeight: 'bold' }}>{t('Active • Bearer Authenticated')}</Text>
                   </View>
 
                   <TouchableOpacity
@@ -1536,7 +2209,7 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({
                       setProfileView('info');
                     }}
                   >
-                    <Text style={styles.primaryBtnText}>Edit Profile Info</Text>
+                    <Text style={styles.primaryBtnText}>{t('Edit Profile Info')}</Text>
                   </TouchableOpacity>
                 </ScrollView>
               </>
@@ -1546,7 +2219,7 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({
                   <Icon name="arrow-back" color={colors.text} size={16} />
                 </TouchableOpacity>
 
-                <Text style={styles.menuTitle}>Password & Security</Text>
+                <Text style={styles.menuTitle}>{t('Password & Security')}</Text>
 
                 <ScrollView style={styles.menuOptionsContainer} showsVerticalScrollIndicator={false}>
                   <View style={[styles.planCard, { borderColor: colors.greenSuccess + '50', marginBottom: 12, flexDirection: 'row', alignItems: 'center' }]}>
@@ -1554,24 +2227,24 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({
                       <Icon name="verified-user" color={colors.greenSuccess} size={28} />
                     </View>
                     <View style={{ flex: 1 }}>
-                      <Text style={{ color: colors.greenSuccess, fontSize: 14, fontWeight: 'bold' }}>Password Protected</Text>
-                      <Text style={{ color: colors.textMuted, fontSize: 12, marginTop: 2 }}>End-to-End Cryptographically Salted</Text>
+                      <Text style={{ color: colors.greenSuccess, fontSize: 14, fontWeight: 'bold' }}>{t('Password Protected')}</Text>
+                      <Text style={{ color: colors.textMuted, fontSize: 12, marginTop: 2 }}>{t('End-to-End Cryptographically Salted')}</Text>
                     </View>
                   </View>
 
                   <View style={[styles.planCard, { borderColor: colors.border, marginBottom: 12 }]}>
-                    <Text style={{ color: colors.textMuted, fontSize: 12, marginBottom: 2 }}>Encryption Algorithm</Text>
-                    <Text style={{ color: colors.text, fontSize: 14, fontWeight: '600' }}>bcrypt Hash with 12-round salt</Text>
+                    <Text style={{ color: colors.textMuted, fontSize: 12, marginBottom: 2 }}>{t('Encryption Algorithm')}</Text>
+                    <Text style={{ color: colors.text, fontSize: 14, fontWeight: '600' }}>bcrypt Hash with salt</Text>
                   </View>
 
                   <View style={[styles.planCard, { borderColor: colors.border, marginBottom: 12 }]}>
-                    <Text style={{ color: colors.textMuted, fontSize: 12, marginBottom: 2 }}>Two-Factor Authentication</Text>
-                    <Text style={{ color: colors.cyanAccent, fontSize: 14, fontWeight: '600' }}>Enabled (SMS / Push OTP)</Text>
+                    <Text style={{ color: colors.textMuted, fontSize: 12, marginBottom: 2 }}>{t('Session Security')}</Text>
+                    <Text style={{ color: infoAccent, fontSize: 14, fontWeight: '600' }}>HMAC-SHA256 Bearer Token</Text>
                   </View>
 
                   <View style={[styles.planCard, { borderColor: colors.border, marginBottom: 16 }]}>
-                    <Text style={{ color: colors.textMuted, fontSize: 12, marginBottom: 2 }}>Password Last Updated</Text>
-                    <Text style={{ color: colors.text, fontSize: 14, fontWeight: '600' }}>Recently Verified</Text>
+                    <Text style={{ color: colors.textMuted, fontSize: 12, marginBottom: 2 }}>{t('Password Last Updated')}</Text>
+                    <Text style={{ color: colors.text, fontSize: 14, fontWeight: '600' }}>{t('Recently Verified')}</Text>
                   </View>
 
                   <TouchableOpacity
@@ -1580,108 +2253,144 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({
                       setCurrentPassword('');
                       setNewPassword('');
                       setConfirmPassword('');
+                      setChangePwdError('');
                       setProfileView('change_password');
                     }}
                   >
-                    <Text style={styles.primaryBtnText}>Change Password Now</Text>
+                    <Text style={styles.primaryBtnText}>{t('Change Password Now')}</Text>
                   </TouchableOpacity>
                 </ScrollView>
               </>
             ) : profileView === 'change_password' ? (
               <>
-                <TouchableOpacity style={styles.modalBackBtn} onPress={() => setProfileView('settings')}>
+                <TouchableOpacity
+                  style={styles.modalBackBtn}
+                  onPress={() => {
+                    setChangePwdError('');
+                    setProfileView('settings');
+                  }}
+                >
                   <Icon name="arrow-back" color={colors.text} size={16} />
                 </TouchableOpacity>
 
-                <Text style={styles.menuTitle}>Change Password</Text>
+                <Text style={styles.menuTitle}>{t('Change Password')}</Text>
 
                 <ScrollView style={styles.menuOptionsContainer} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
-                  <View style={{ marginBottom: 12 }}>
-                    <Text style={{ color: colors.textMuted, fontSize: 12, marginBottom: 4, fontWeight: '600' }}>Current Password</Text>
-                    <TextInput
+                  {!!changePwdError && (
+                    <View
                       style={{
-                        backgroundColor: colors.cardBackgroundLight,
+                        backgroundColor: 'rgba(239, 68, 68, 0.12)',
+                        borderColor: 'rgba(239, 68, 68, 0.4)',
                         borderWidth: 1,
-                        borderColor: colors.border,
                         borderRadius: 10,
                         paddingHorizontal: 12,
-                        paddingVertical: 8,
-                        color: colors.text,
-                        fontSize: 14,
+                        paddingVertical: 10,
+                        marginBottom: 12,
                       }}
+                    >
+                      <Text style={{ color: '#ef4444', fontSize: 13, fontWeight: '600' }}>
+                        {changePwdError}
+                      </Text>
+                    </View>
+                  )}
+
+                  <View style={{ marginBottom: 12 }}>
+                    <Text style={styles.profileInputLabel}>{t('Current Password')}</Text>
+                    <TextInput
+                      style={styles.profileInput}
                       value={currentPassword}
-                      onChangeText={setCurrentPassword}
-                      placeholder="Enter current password"
+                      onChangeText={(text) => {
+                        setCurrentPassword(text);
+                        if (changePwdError) setChangePwdError('');
+                      }}
+                      placeholder={t('Enter current password')}
                       placeholderTextColor={colors.textMuted}
                       secureTextEntry
+                      editable={!isUpdatingPassword}
                     />
                   </View>
 
                   <View style={{ marginBottom: 12 }}>
-                    <Text style={{ color: colors.textMuted, fontSize: 12, marginBottom: 4, fontWeight: '600' }}>New Password</Text>
+                    <Text style={styles.profileInputLabel}>{t('New Password')}</Text>
                     <TextInput
-                      style={{
-                        backgroundColor: colors.cardBackgroundLight,
-                        borderWidth: 1,
-                        borderColor: colors.border,
-                        borderRadius: 10,
-                        paddingHorizontal: 12,
-                        paddingVertical: 8,
-                        color: colors.text,
-                        fontSize: 14,
-                      }}
+                      style={styles.profileInput}
                       value={newPassword}
-                      onChangeText={setNewPassword}
-                      placeholder="Enter new password (min 6 chars)"
+                      onChangeText={(text) => {
+                        setNewPassword(text);
+                        if (changePwdError) setChangePwdError('');
+                      }}
+                      placeholder={t('Enter new password (min 6 chars)')}
                       placeholderTextColor={colors.textMuted}
                       secureTextEntry
+                      editable={!isUpdatingPassword}
                     />
                   </View>
 
                   <View style={{ marginBottom: 20 }}>
-                    <Text style={{ color: colors.textMuted, fontSize: 12, marginBottom: 4, fontWeight: '600' }}>Confirm New Password</Text>
+                    <Text style={styles.profileInputLabel}>{t('Confirm New Password')}</Text>
                     <TextInput
-                      style={{
-                        backgroundColor: colors.cardBackgroundLight,
-                        borderWidth: 1,
-                        borderColor: colors.border,
-                        borderRadius: 10,
-                        paddingHorizontal: 12,
-                        paddingVertical: 8,
-                        color: colors.text,
-                        fontSize: 14,
-                      }}
+                      style={styles.profileInput}
                       value={confirmPassword}
-                      onChangeText={setConfirmPassword}
-                      placeholder="Confirm new password"
+                      onChangeText={(text) => {
+                        setConfirmPassword(text);
+                        if (changePwdError) setChangePwdError('');
+                      }}
+                      placeholder={t('Confirm new password')}
                       placeholderTextColor={colors.textMuted}
                       secureTextEntry
+                      editable={!isUpdatingPassword}
                     />
                   </View>
 
                   <TouchableOpacity
-                    style={[styles.primaryBtn, { backgroundColor: colors.purpleAccent }]}
-                    onPress={() => {
+                    style={[
+                      styles.primaryBtn,
+                      { backgroundColor: colors.purpleAccent, opacity: isUpdatingPassword ? 0.7 : 1 },
+                    ]}
+                    disabled={isUpdatingPassword}
+                    onPress={async () => {
+                      setChangePwdError('');
                       if (!currentPassword) {
-                        showToast('Please enter your current password.');
+                        setChangePwdError(t('Please enter your current password.'));
                         return;
                       }
                       if (newPassword.length < 6) {
-                        showToast('New password must be at least 6 characters.');
+                        setChangePwdError(t('New password must be at least 6 characters.'));
+                        return;
+                      }
+                      if (currentPassword === newPassword) {
+                        setChangePwdError(t('New password must be different from current password.'));
                         return;
                       }
                       if (newPassword !== confirmPassword) {
-                        showToast('Passwords do not match.');
+                        setChangePwdError(t('Passwords do not match.'));
                         return;
                       }
-                      showToast('Password updated successfully!');
-                      setCurrentPassword('');
-                      setNewPassword('');
-                      setConfirmPassword('');
-                      setProfileView('settings');
+
+                      setIsUpdatingPassword(true);
+                      try {
+                        const result = await changePassword(currentPassword, newPassword);
+                        showToast(t(result.message || 'Password updated successfully!'));
+                        setCurrentPassword('');
+                        setNewPassword('');
+                        setConfirmPassword('');
+                        setChangePwdError('');
+                        setProfileView('settings');
+                      } catch (err) {
+                        const authErr = err as AuthError;
+                        const msg = authErr?.message || 'Failed to update password. Please try again.';
+                        setChangePwdError(msg);
+                        showToast(msg);
+                      } finally {
+                        setIsUpdatingPassword(false);
+                      }
                     }}
                   >
-                    <Text style={styles.primaryBtnText}>Update Password</Text>
+                    {isUpdatingPassword ? (
+                      <ActivityIndicator size="small" color="#ffffff" />
+                    ) : (
+                      <Text style={styles.primaryBtnText}>{t('Update Password')}</Text>
+                    )}
                   </TouchableOpacity>
                 </ScrollView>
               </>
@@ -1691,26 +2400,28 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({
                   <Icon name="arrow-back" color={colors.text} size={16} />
                 </TouchableOpacity>
 
-                <Text style={styles.menuTitle}>Email Address</Text>
+                <Text style={styles.menuTitle}>{t('Email Address')}</Text>
 
                 <ScrollView style={styles.menuOptionsContainer} showsVerticalScrollIndicator={false}>
-                  <View style={[styles.planCard, { borderColor: colors.cyanAccent + '50', marginBottom: 12 }]}>
-                    <Text style={{ color: colors.textMuted, fontSize: 12, marginBottom: 4 }}>Current Primary Email</Text>
+                  <View style={[styles.planCard, { borderColor: infoAccent + '50', marginBottom: 12 }]}>
+                    <Text style={{ color: colors.textMuted, fontSize: 12, marginBottom: 4 }}>{t('Current Primary Email')}</Text>
                     <Text style={{ color: colors.text, fontSize: 16, fontWeight: 'bold' }}>{profileData.email || 'No email registered'}</Text>
                     <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: 8 }}>
                       <Icon name="check-circle" color={colors.greenSuccess} size={16} />
-                      <Text style={{ color: colors.greenSuccess, fontSize: 12, fontWeight: 'bold', marginLeft: 6 }}>Verified Account</Text>
+                      <Text style={{ color: colors.greenSuccess, fontSize: 12, fontWeight: 'bold', marginLeft: 6 }}>{t('Verified Account')}</Text>
                     </View>
                   </View>
 
                   <View style={[styles.planCard, { borderColor: colors.border, marginBottom: 12 }]}>
-                    <Text style={{ color: colors.textMuted, fontSize: 12, marginBottom: 2 }}>Security Alerts & Breaches</Text>
-                    <Text style={{ color: colors.text, fontSize: 14, fontWeight: '600' }}>Enabled • Real-time notifications</Text>
+                    <Text style={{ color: colors.textMuted, fontSize: 12, marginBottom: 2 }}>{t('Security Alerts & Breaches')}</Text>
+                    <Text style={{ color: colors.text, fontSize: 14, fontWeight: '600' }}>
+                      {emailAlertsEnabled ? t('Enabled • Real-time notifications') : t('Paused in Settings')}
+                    </Text>
                   </View>
 
                   <View style={[styles.planCard, { borderColor: colors.border, marginBottom: 16 }]}>
-                    <Text style={{ color: colors.textMuted, fontSize: 12, marginBottom: 2 }}>Activity Digest</Text>
-                    <Text style={{ color: colors.text, fontSize: 14, fontWeight: '600' }}>Weekly Parental Summary</Text>
+                    <Text style={{ color: colors.textMuted, fontSize: 12, marginBottom: 2 }}>{t('Activity Digest')}</Text>
+                    <Text style={{ color: colors.text, fontSize: 14, fontWeight: '600' }}>{t('Weekly Parental Summary')}</Text>
                   </View>
 
                   <TouchableOpacity
@@ -1721,7 +2432,7 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({
                       setProfileView('change_email');
                     }}
                   >
-                    <Text style={styles.primaryBtnText}>Change Email Address</Text>
+                    <Text style={styles.primaryBtnText}>{t('Change Email Address')}</Text>
                   </TouchableOpacity>
                 </ScrollView>
               </>
@@ -1731,43 +2442,25 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({
                   <Icon name="arrow-back" color={colors.text} size={16} />
                 </TouchableOpacity>
 
-                <Text style={styles.menuTitle}>Change Email</Text>
+                <Text style={styles.menuTitle}>{t('Change Email')}</Text>
 
                 <ScrollView style={styles.menuOptionsContainer} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
                   <View style={{ marginBottom: 12 }}>
-                    <Text style={{ color: colors.textMuted, fontSize: 12, marginBottom: 4, fontWeight: '600' }}>Current Email</Text>
+                    <Text style={styles.profileInputLabel}>{t('Current Email')}</Text>
                     <TextInput
-                      style={{
-                        backgroundColor: colors.cardBackgroundLight,
-                        borderWidth: 1,
-                        borderColor: colors.border,
-                        borderRadius: 10,
-                        paddingHorizontal: 12,
-                        paddingVertical: 8,
-                        color: colors.textMuted,
-                        fontSize: 14,
-                      }}
+                      style={[styles.profileInput, { color: colors.textMuted }]}
                       value={profileData.email || ''}
                       editable={false}
                     />
                   </View>
 
                   <View style={{ marginBottom: 12 }}>
-                    <Text style={{ color: colors.textMuted, fontSize: 12, marginBottom: 4, fontWeight: '600' }}>New Email Address</Text>
+                    <Text style={styles.profileInputLabel}>{t('New Gmail Address')}</Text>
                     <TextInput
-                      style={{
-                        backgroundColor: colors.cardBackgroundLight,
-                        borderWidth: 1,
-                        borderColor: colors.border,
-                        borderRadius: 10,
-                        paddingHorizontal: 12,
-                        paddingVertical: 8,
-                        color: colors.text,
-                        fontSize: 14,
-                      }}
+                      style={styles.profileInput}
                       value={newEmail}
                       onChangeText={setNewEmail}
-                      placeholder="Enter new email address"
+                      placeholder="yourname@gmail.com"
                       placeholderTextColor={colors.textMuted}
                       keyboardType="email-address"
                       autoCapitalize="none"
@@ -1775,21 +2468,12 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({
                   </View>
 
                   <View style={{ marginBottom: 20 }}>
-                    <Text style={{ color: colors.textMuted, fontSize: 12, marginBottom: 4, fontWeight: '600' }}>Current Password (for security)</Text>
+                    <Text style={styles.profileInputLabel}>{t('Current Password (for security)')}</Text>
                     <TextInput
-                      style={{
-                        backgroundColor: colors.cardBackgroundLight,
-                        borderWidth: 1,
-                        borderColor: colors.border,
-                        borderRadius: 10,
-                        paddingHorizontal: 12,
-                        paddingVertical: 8,
-                        color: colors.text,
-                        fontSize: 14,
-                      }}
+                      style={styles.profileInput}
                       value={changeEmailPassword}
                       onChangeText={setChangeEmailPassword}
-                      placeholder="Enter your password"
+                      placeholder={t('Enter your password')}
                       placeholderTextColor={colors.textMuted}
                       secureTextEntry
                     />
@@ -1798,24 +2482,26 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({
                   <TouchableOpacity
                     style={[styles.primaryBtn, { backgroundColor: colors.purpleAccent }]}
                     onPress={async () => {
-                      if (!newEmail.trim() || !newEmail.includes('@')) {
-                        showToast('Please enter a valid email address.');
+                      const cleanNewEmail = newEmail.trim().toLowerCase();
+                      if (!cleanNewEmail || !/^[a-z0-9._%+-]+@gmail\.com$/.test(cleanNewEmail)) {
+                        showToast(t('Please enter a valid @gmail.com address.'));
                         return;
                       }
                       if (!changeEmailPassword) {
-                        showToast('Please enter your password to confirm.');
+                        showToast(t('Please enter your password to confirm.'));
                         return;
                       }
-                      const updated = { ...profileData, email: newEmail.trim() };
-                      setProfileData(updated);
+                      const existing = await Storage.getUserProfile();
+                      const updated = { ...existing, ...profileData, email: cleanNewEmail };
+                      setProfileData(prev => ({ ...prev, email: cleanNewEmail }));
                       await Storage.setUserProfile(updated);
-                      showToast('Email address updated successfully!');
+                      showToast(t('Email address updated successfully!'));
                       setNewEmail('');
                       setChangeEmailPassword('');
                       setProfileView('settings');
                     }}
                   >
-                    <Text style={styles.primaryBtnText}>Update Email</Text>
+                    <Text style={styles.primaryBtnText}>{t('Update Email')}</Text>
                   </TouchableOpacity>
                 </ScrollView>
               </>
@@ -1825,20 +2511,11 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({
                   <Icon name="arrow-back" color={colors.text} size={16} />
                 </TouchableOpacity>
 
-                <Text style={styles.menuTitle}>Select Language</Text>
+                <Text style={styles.menuTitle}>{t('Select Language')}</Text>
 
                 <ScrollView style={styles.menuOptionsContainer} showsVerticalScrollIndicator={false}>
-                  {[
-                    { code: 'en', name: 'English' },
-                    { code: 'es', name: 'Español' },
-                    { code: 'hi', name: 'हिन्दी (Hindi)' },
-                    { code: 'fr', name: 'Français' },
-                    { code: 'de', name: 'Deutsch' },
-                    { code: 'zh', name: '中文 (Chinese)' },
-                    { code: 'ja', name: '日本語 (Japanese)' },
-                    { code: 'pt', name: 'Português' },
-                  ].map(lang => {
-                    const isSelected = selectedLanguage === lang.name;
+                  {SUPPORTED_LANGUAGES.map(lang => {
+                    const isSelected = languageCode === lang.code;
                     return (
                       <TouchableOpacity
                         key={lang.code}
@@ -1846,9 +2523,9 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({
                           styles.menuOptionBtn,
                           isSelected && { borderColor: colors.purpleAccent, backgroundColor: colors.purpleAccent + '15' }
                         ]}
-                        onPress={() => {
-                          setSelectedLanguage(lang.name);
-                          showToast(`Language set to ${lang.name}`);
+                        onPress={async () => {
+                          await setLanguage(lang.code);
+                          showToast(t('Language set to {lang}', { lang: lang.name }));
                           setProfileView('settings');
                         }}
                       >
@@ -1989,11 +2666,48 @@ const getStyles = (colors: any, mode: 'light' | 'dark' = 'light') => StyleSheet.
     width: 80,
     height: 80,
     borderRadius: 40,
-    backgroundColor: colors.purpleAccent + '40',
+    backgroundColor: mode === 'dark' ? colors.purpleAccent + '40' : colors.purpleAccent + '1A',
     borderWidth: 2,
     borderColor: colors.purpleAccent,
     justifyContent: 'center',
     alignItems: 'center',
+  },
+  profileSummaryCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    width: '100%',
+    backgroundColor: colors.cardBackgroundLight,
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: 14,
+    padding: 12,
+    marginBottom: 14,
+  },
+  profileSummaryAvatar: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    backgroundColor: colors.purpleAccent + '1A',
+    borderWidth: 1.5,
+    borderColor: colors.purpleAccent + '66',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  profileInputLabel: {
+    color: colors.textMuted,
+    fontSize: 12,
+    marginBottom: 4,
+    fontWeight: '600',
+  },
+  profileInput: {
+    backgroundColor: colors.cardBackgroundLight,
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: 10,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    color: colors.text,
+    fontSize: 14,
   },
   editAvatarBtn: {
     position: 'absolute',
@@ -2006,7 +2720,7 @@ const getStyles = (colors: any, mode: 'light' | 'dark' = 'light') => StyleSheet.
     justifyContent: 'center',
     alignItems: 'center',
     borderWidth: 2,
-    borderColor: '#07051f',
+    borderColor: colors.cardBackground,
   },
   profileInfoRow: {
     flexDirection: 'row',
@@ -2014,12 +2728,12 @@ const getStyles = (colors: any, mode: 'light' | 'dark' = 'light') => StyleSheet.
     justifyContent: 'space-between',
     width: '100%',
     marginBottom: 12,
-    backgroundColor: 'rgba(255,255,255,0.05)',
+    backgroundColor: colors.cardBackgroundLight,
     paddingHorizontal: 16,
     paddingVertical: 14,
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: 'rgba(123, 44, 191, 0.2)',
+    borderColor: colors.border,
   },
   profileLabel: {
     color: colors.textMuted,
@@ -2034,12 +2748,15 @@ const getStyles = (colors: any, mode: 'light' | 'dark' = 'light') => StyleSheet.
     color: colors.text,
     fontSize: 18,
     fontWeight: 'bold',
-    marginBottom: 20,
+    marginBottom: 16,
+    paddingHorizontal: 44,
+    textAlign: 'center',
     alignSelf: 'center',
   },
   menuOptionsContainer: {
     width: '100%',
-    paddingTop: 8,
+    flexShrink: 1,
+    paddingTop: 4,
   },
   menuOptionBtn: {
     flexDirection: 'row',
@@ -2365,7 +3082,7 @@ const getStyles = (colors: any, mode: 'light' | 'dark' = 'light') => StyleSheet.
   },
   modalOverlay: {
     flex: 1,
-    backgroundColor: 'rgba(0, 0, 0, 0.75)',
+    backgroundColor: mode === 'dark' ? 'rgba(0, 0, 0, 0.75)' : 'rgba(15, 23, 42, 0.45)',
     justifyContent: 'center',
     paddingHorizontal: 20,
   },
@@ -2373,13 +3090,19 @@ const getStyles = (colors: any, mode: 'light' | 'dark' = 'light') => StyleSheet.
     borderRadius: 20,
     backgroundColor: colors.cardBackground,
     borderWidth: 1,
-    borderColor: '#ffd900',
+    borderColor: colors.border,
     padding: 20,
     alignItems: 'center',
     position: 'relative',
     maxWidth: 520,
+    maxHeight: '88%',
     width: '100%',
     alignSelf: 'center',
+    shadowColor: '#0f172a',
+    shadowOffset: { width: 0, height: 10 },
+    shadowOpacity: mode === 'dark' ? 0.35 : 0.12,
+    shadowRadius: 20,
+    elevation: 10,
   },
   modalCloseBtn: {
     position: 'absolute',
@@ -2416,10 +3139,10 @@ const getStyles = (colors: any, mode: 'light' | 'dark' = 'light') => StyleSheet.
   },
   subDescription: {
     fontSize: 11,
-    color: '#9ca3af',
+    color: colors.textMuted,
     textAlign: 'center',
     lineHeight: 15,
-    marginBottom: 20,
+    marginBottom: 16,
     paddingHorizontal: 12,
   },
   plansContainer: {
@@ -2427,7 +3150,7 @@ const getStyles = (colors: any, mode: 'light' | 'dark' = 'light') => StyleSheet.
     marginBottom: 16,
   },
   planCard: {
-    backgroundColor: '#0a0d1b',
+    backgroundColor: colors.cardBackgroundLight,
     borderWidth: 1,
     borderColor: colors.border,
     borderRadius: 12,
@@ -2436,8 +3159,8 @@ const getStyles = (colors: any, mode: 'light' | 'dark' = 'light') => StyleSheet.
     width: '100%',
   },
   planCardElite: {
-    borderColor: colors.cyanAccent + '88',
-    backgroundColor: '#0a1626',
+    borderColor: mode === 'dark' ? colors.cyanAccent + '88' : colors.purpleAccent + '88',
+    backgroundColor: mode === 'dark' ? '#0a1626' : '#eef2ff',
     borderWidth: 1.5,
   },
   eliteBadgeRow: {
@@ -2445,13 +3168,13 @@ const getStyles = (colors: any, mode: 'light' | 'dark' = 'light') => StyleSheet.
     marginBottom: 4,
   },
   eliteBadge: {
-    backgroundColor: colors.cyanAccent,
+    backgroundColor: mode === 'dark' ? colors.cyanAccent : colors.purpleAccent,
     borderRadius: 4,
     paddingHorizontal: 6,
-    paddingVertical: 1,
+    paddingVertical: 2,
   },
   eliteBadgeText: {
-    color: '#000',
+    color: mode === 'dark' ? '#000' : '#ffffff',
     fontSize: 8,
     fontWeight: '900',
   },
@@ -2472,16 +3195,16 @@ const getStyles = (colors: any, mode: 'light' | 'dark' = 'light') => StyleSheet.
     color: colors.purpleAccent,
   },
   planFeatures: {
-    fontSize: 10,
+    fontSize: 11,
     color: colors.textMuted,
-    lineHeight: 14,
+    lineHeight: 16,
   },
   subSkipBtn: {
     paddingVertical: 6,
   },
   subSkipBtnText: {
     fontSize: 11,
-    color: '#6b6e85',
+    color: colors.textMuted,
     fontWeight: '600',
   },
   menuDropdown: {
@@ -2581,14 +3304,14 @@ const getStyles = (colors: any, mode: 'light' | 'dark' = 'light') => StyleSheet.
     textAlign: 'center',
   },
   sosAlertMessage: {
-    color: '#ffffff',
+    color: colors.text,
     fontSize: 14,
     lineHeight: 20,
     textAlign: 'center',
     marginBottom: 8,
   },
   sosAlertSub: {
-    color: '#94a3b8',
+    color: colors.textMuted,
     fontSize: 12,
     marginBottom: 20,
     textAlign: 'center',

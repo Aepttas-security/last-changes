@@ -11,6 +11,7 @@ import {
   ScrollView,
 } from 'react-native';
 import { useAppTheme } from '../contexts/ThemeContext';
+import { useLanguage } from '../contexts/LanguageContext';
 import { Icon } from '../components/Icon';
 import { getUnifiedBaseUrl } from '../config/apiConfig';
 import { getBearerAuthHeaders } from '../utils/authStorage';
@@ -27,6 +28,7 @@ interface ErrorLog {
 
 export const AdminLogsScreen: React.FC<{ onBack: () => void }> = ({ onBack }) => {
   const { colors } = useAppTheme();
+  const { t } = useLanguage();
   const styles = React.useMemo(() => getStyles(colors), [colors]);
 
   const [logs, setLogs] = useState<ErrorLog[]>([]);
@@ -115,8 +117,8 @@ export const AdminLogsScreen: React.FC<{ onBack: () => void }> = ({ onBack }) =>
           <Icon name="arrow-back" color={colors.text} size={20} />
         </TouchableOpacity>
         <View style={styles.headerTitleContainer}>
-          <Text style={styles.headerTitle}>Developer Central</Text>
-          <Text style={styles.headerSubtitle}>Real-time system error logs & diagnosis</Text>
+          <Text style={styles.headerTitle}>{t('Developer Central')}</Text>
+          <Text style={styles.headerSubtitle}>{t('Real-time system error logs & diagnosis')}</Text>
         </View>
         <TouchableOpacity style={styles.refreshButton} onPress={fetchLogs} activeOpacity={0.7}>
           <Icon name="refresh" color={colors.text} size={20} />
@@ -146,7 +148,7 @@ export const AdminLogsScreen: React.FC<{ onBack: () => void }> = ({ onBack }) =>
       {loading ? (
         <View style={styles.centerBox}>
           <ActivityIndicator size="large" color={colors.purpleAccent} />
-          <Text style={styles.loadingText}>Fetching system diagnostic records...</Text>
+          <Text style={styles.loadingText}>{t('Fetching system diagnostic records...')}</Text>
         </View>
       ) : filteredLogs.length > 0 ? (
         <FlatList
@@ -177,7 +179,7 @@ export const AdminLogsScreen: React.FC<{ onBack: () => void }> = ({ onBack }) =>
                     {item.rectified ? (
                       <View style={styles.resolvedBadge}>
                         <Icon name="check-circle" color="#10B981" size={14} />
-                        <Text style={styles.resolvedBadgeText}>RESOLVED</Text>
+                        <Text style={styles.resolvedBadgeText}>{t('RESOLVED')}</Text>
                       </View>
                     ) : (
                       <View style={[styles.levelBadge, { borderColor: badge.borderColor, backgroundColor: badge.bgColor }]}>
@@ -198,7 +200,7 @@ export const AdminLogsScreen: React.FC<{ onBack: () => void }> = ({ onBack }) =>
                 {/* Expanded Stacktrace details */}
                 {isExpanded && (
                   <View style={styles.expandedContainer}>
-                    <Text style={styles.expandedTitleLabel}>STACK TRACE & DIAGNOSIS</Text>
+                    <Text style={styles.expandedTitleLabel}>{t('STACK TRACE & DIAGNOSIS')}</Text>
                     <View style={styles.codeBlock}>
                       <Text style={styles.codeBlockText}>{item.stack_trace}</Text>
                     </View>
@@ -211,7 +213,7 @@ export const AdminLogsScreen: React.FC<{ onBack: () => void }> = ({ onBack }) =>
                         activeOpacity={0.8}
                       >
                         <Icon name="check" color="#ffffff" size={16} />
-                        <Text style={styles.rectifyActionBtnText}>Mark as Rectified</Text>
+                        <Text style={styles.rectifyActionBtnText}>{t('Mark as Rectified')}</Text>
                       </TouchableOpacity>
                     )}
                   </View>
@@ -223,7 +225,7 @@ export const AdminLogsScreen: React.FC<{ onBack: () => void }> = ({ onBack }) =>
       ) : (
         <View style={styles.centerBox}>
           <Icon name="check-circle" color={colors.greenSuccess} size={48} />
-          <Text style={styles.emptyText}>All systems operational. No unresolved error logs found.</Text>
+          <Text style={styles.emptyText}>{t('All systems operational. No unresolved error logs found.')}</Text>
         </View>
       )}
     </View>

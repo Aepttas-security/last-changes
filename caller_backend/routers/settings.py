@@ -7,7 +7,7 @@ import logging
 import re
 import uuid
 from database import get_db, is_db_online
-from schemas import SettingsUpdateRequest, LoginRequest, RegisterRequest
+from schemas import SettingsUpdateRequest, LoginRequest, RegisterRequest, ChangePasswordRequest, BillingOrderCreateRequest
 from services.auth_helper import (
     create_access_token,
     hash_password,
@@ -247,6 +247,295 @@ def register(req: RegisterRequest, db: Session = Depends(get_db)):
         "email": clean_email,
         "message": "Account registered successfully",
     }
+
+
+@router.post("/api/change-password")
+@router.post("/api/auth/change-password")
+def change_password(
+    req: ChangePasswordRequest,
+    user: dict = Depends(require_authenticated_user),
+    db: Session = Depends(get_db),
+):
+    if not req.current_password:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Current password is required.",
+        )
+    if not req.new_password or len(req.new_password) < 6:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="New password must be at least 6 characters.",
+        )
+    if req.current_password == req.new_password:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="New password must be different from your current password.",
+        )
+
+    if not is_db_online():
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Authentication database is currently unavailable.",
+        )
+
+    user_id = user.get("user_id")
+    user_email = (user.get("email") or "").strip().lower()
+
+    try:
+        row = db.execute(
+            text(
+                "SELECT user_id, password_hash FROM apt.apt_users_b "
+                "WHERE user_id = :uid OR LOWER(email) = :email LIMIT 1"
+            ),
+            {"uid": user_id, "email": user_email},
+        ).first()
+    except Exception as e:
+        db.rollback()
+        logger.error(f"Change password DB lookup failed: {e}")
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="Failed to verify account credentials.",
+        )
+
+    if not row or not row[1] or not verify_password(req.current_password, str(row[1])):
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Current password is incorrect.",
+        )
+
+    new_hash = hash_password(req.new_password)
+    try:
+        db.execute(
+            text(
+                "UPDATE apt.apt_users_b SET password_hash = :pwd_hash, "
+                "last_updated_date = now(), last_updated_by = 'app_change_password' "
+                "WHERE user_id = :uid"
+            ),
+            {"pwd_hash": new_hash, "uid": int(row[0])},
+        )
+        db.commit()
+    except Exception as e:
+        db.rollback()
+        logger.error(f"Change password DB update failed: {e}")
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="Failed to update password in database.",
+        )
+
+    return {
+        "status": "success",
+        "message": "Password updated successfully",
+    }
+
+
+# ============================================
+# 💳 SUBSCRIPTION & REAL ORDERS / PAYMENTS
+# ============================================
+_PLAN_CATALOG = {
+    ("standard", "monthly"): {"plan_name": "Standard Shield", "monthly_rate_inr": 19, "amount_paid_inr": 19},
+    ("standard", "yearly"): {"plan_name": "Standard Shield", "monthly_rate_inr": 9, "amount_paid_inr": 108},
+    ("premium", "monthly"): {"plan_name": "Premium Shield", "monthly_rate_inr": 30, "amount_paid_inr": 30},
+    ("premium", "yearly"): {"plan_name": "Premium Shield", "monthly_rate_inr": 25, "amount_paid_inr": 300},
+}
+
+
+def _ensure_billing_orders_table(db: Session) -> None:
+    db.execute(
+        text(
+            """
+            CREATE TABLE IF NOT EXISTS apt.apt_billing_orders_b (
+                order_id SERIAL PRIMARY KEY,
+                invoice_number VARCHAR(64) UNIQUE NOT NULL,
+                transaction_id VARCHAR(80) NOT NULL,
+                user_id INTEGER NOT NULL,
+                user_email VARCHAR(255) NOT NULL,
+                plan_id VARCHAR(32) NOT NULL,
+                plan_name VARCHAR(80) NOT NULL,
+                billing_cycle VARCHAR(16) NOT NULL,
+                monthly_rate_inr INTEGER NOT NULL,
+                amount_paid_inr INTEGER NOT NULL,
+                currency VARCHAR(8) NOT NULL DEFAULT 'INR',
+                payment_method VARCHAR(32) NOT NULL,
+                payment_label VARCHAR(120) NOT NULL,
+                status VARCHAR(24) NOT NULL DEFAULT 'PAID',
+                created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+            )
+            """
+        )
+    )
+    db.commit()
+
+
+def _serialize_order_row(row) -> dict:
+    created_val = row[13]
+    if hasattr(created_val, "isoformat"):
+        created_iso = created_val.isoformat()
+    else:
+        created_iso = str(created_val or "")
+    return {
+        "order_id": int(row[0]),
+        "invoice_number": str(row[1]),
+        "transaction_id": str(row[2]),
+        "user_id": int(row[3]),
+        "user_email": str(row[4]),
+        "plan_id": str(row[5]),
+        "plan_name": str(row[6]),
+        "billing_cycle": str(row[7]),
+        "monthly_rate_inr": int(row[8]),
+        "amount_paid_inr": int(row[9]),
+        "currency": str(row[10] or "INR"),
+        "payment_method": str(row[11]),
+        "payment_label": str(row[12]),
+        "status": str(row[14] if len(row) > 14 else "PAID"),
+        "created_at": created_iso,
+    }
+
+
+@router.get("/api/billing/orders")
+@router.get("/api/auth/billing/orders")
+def get_billing_orders(
+    user: dict = Depends(require_authenticated_user),
+    db: Session = Depends(get_db),
+):
+    if not is_db_online():
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Billing database is currently unavailable.",
+        )
+
+    user_id = int(user.get("user_id") or 0)
+    user_email = (user.get("email") or "").strip().lower()
+
+    try:
+        _ensure_billing_orders_table(db)
+        rows = db.execute(
+            text(
+                "SELECT order_id, invoice_number, transaction_id, user_id, user_email, "
+                "plan_id, plan_name, billing_cycle, monthly_rate_inr, amount_paid_inr, "
+                "currency, payment_method, payment_label, created_at, status "
+                "FROM apt.apt_billing_orders_b "
+                "WHERE user_id = :uid OR LOWER(user_email) = :email "
+                "ORDER BY created_at DESC, order_id DESC LIMIT 100"
+            ),
+            {"uid": user_id, "email": user_email},
+        ).all()
+        orders = [_serialize_order_row(r) for r in rows]
+        active_plan = orders[0]["plan_id"] if orders else None
+        active_cycle = orders[0]["billing_cycle"] if orders else None
+        return {
+            "status": "success",
+            "active_plan": active_plan,
+            "billing_cycle": active_cycle,
+            "orders": orders,
+        }
+    except Exception as e:
+        db.rollback()
+        logger.error(f"Billing orders lookup failed: {e}")
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="Failed to fetch order and payment history.",
+        )
+
+
+@router.post("/api/billing/orders", status_code=status.HTTP_201_CREATED)
+@router.post("/api/auth/billing/orders", status_code=status.HTTP_201_CREATED)
+def create_billing_order(
+    req: BillingOrderCreateRequest,
+    user: dict = Depends(require_authenticated_user),
+    db: Session = Depends(get_db),
+):
+    plan_id = (req.plan_id or "").strip().lower()
+    billing_cycle = (req.billing_cycle or "monthly").strip().lower()
+    payment_method = (req.payment_method or "card").strip().lower()
+
+    pricing = _PLAN_CATALOG.get((plan_id, billing_cycle))
+    if not pricing:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Invalid subscription plan or billing cycle.",
+        )
+    if payment_method not in ("card", "upi"):
+        payment_method = "card"
+
+    payment_label = (req.payment_label or "").strip() or (
+        "Visa ending in 4242" if payment_method == "card" else "UPI (aepttas@okaxis)"
+    )
+
+    if not is_db_online():
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Billing database is currently unavailable.",
+        )
+
+    user_id = int(user.get("user_id") or 0)
+    user_email = (user.get("email") or "").strip().lower()
+    now = datetime.utcnow()
+    invoice_number = f"INV-{now.strftime('%Y%m%d')}-{uuid.uuid4().hex[:6].upper()}"
+    transaction_id = f"TXN-{uuid.uuid4().hex[:10].upper()}"
+
+    try:
+        _ensure_billing_orders_table(db)
+        inserted = db.execute(
+            text(
+                """
+                INSERT INTO apt.apt_billing_orders_b (
+                    invoice_number, transaction_id, user_id, user_email,
+                    plan_id, plan_name, billing_cycle, monthly_rate_inr,
+                    amount_paid_inr, currency, payment_method, payment_label,
+                    status, created_at
+                ) VALUES (
+                    :invoice_number, :transaction_id, :user_id, :user_email,
+                    :plan_id, :plan_name, :billing_cycle, :monthly_rate_inr,
+                    :amount_paid_inr, 'INR', :payment_method, :payment_label,
+                    'PAID', :created_at
+                ) RETURNING order_id
+                """
+            ),
+            {
+                "invoice_number": invoice_number,
+                "transaction_id": transaction_id,
+                "user_id": user_id,
+                "user_email": user_email,
+                "plan_id": plan_id,
+                "plan_name": pricing["plan_name"],
+                "billing_cycle": billing_cycle,
+                "monthly_rate_inr": pricing["monthly_rate_inr"],
+                "amount_paid_inr": pricing["amount_paid_inr"],
+                "payment_method": payment_method,
+                "payment_label": payment_label,
+                "created_at": now,
+            },
+        ).first()
+        db.commit()
+        order = {
+            "order_id": int(inserted[0]),
+            "invoice_number": invoice_number,
+            "transaction_id": transaction_id,
+            "user_id": user_id,
+            "user_email": user_email,
+            "plan_id": plan_id,
+            "plan_name": pricing["plan_name"],
+            "billing_cycle": billing_cycle,
+            "monthly_rate_inr": pricing["monthly_rate_inr"],
+            "amount_paid_inr": pricing["amount_paid_inr"],
+            "currency": "INR",
+            "payment_method": payment_method,
+            "payment_label": payment_label,
+            "status": "PAID",
+            "created_at": now.isoformat(),
+        }
+        return {
+            "status": "success",
+            "message": f"Subscribed to {pricing['plan_name']} ({billing_cycle.title()})",
+            "order": order,
+        }
+    except Exception as e:
+        db.rollback()
+        logger.error(f"Billing order creation failed: {e}")
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="Failed to record order and payment in database.",
+        )
 
 @router.get("/api/health")
 @router.get("/health")

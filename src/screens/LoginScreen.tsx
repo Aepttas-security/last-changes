@@ -13,6 +13,7 @@ import {
 import LinearGradient from 'react-native-linear-gradient';
 import Svg, { Path, Defs, LinearGradient as SvgLinearGradient, Stop } from 'react-native-svg';
 import { useAppTheme } from '../contexts/ThemeContext';
+import { useLanguage } from '../contexts/LanguageContext';
 import { colors } from '../styles/theme';
 import { Icon } from '../components/Icon';
 import { loginUser, AuthError } from '../data/authRepository';
@@ -35,6 +36,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
   signUpSuccessMessage,
 }) => {
   const { colors, mode, toggleTheme } = useAppTheme();
+  const { t } = useLanguage();
   const styles = React.useMemo(() => getStyles(colors), [colors]);
 
   const [email, setEmail] = useState('');
@@ -117,7 +119,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
         <TouchableOpacity style={styles.backButton} onPress={onSetUpChildDevice}>
           <Icon name="arrow-back" color={colors.text} size={20} />
         </TouchableOpacity>
-        <Text style={styles.topHeaderTitle}>Parent Login</Text>
+        <Text style={styles.topHeaderTitle}>{t('Parent Login')}</Text>
         <View style={{ width: 36 }} />
       </View>
 
@@ -132,15 +134,15 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
 
         {/* Title */}
         <View style={styles.titleContainer}>
-          <Text style={styles.titleText}>Aepttas Shield</Text>
+          <Text style={styles.titleText}>{t('Aepttas Shield')}</Text>
         </View>
 
-        <Text style={styles.subtitleText}>AI-Powered Mobile Security Suite</Text>
+        <Text style={styles.subtitleText}>{t('AI-Powered Mobile Security Suite')}</Text>
 
         {/* Welcome message */}
         <View style={styles.welcomeContainer}>
-          <Text style={styles.welcomeTitle}>Welcome Back</Text>
-          <Text style={styles.welcomeSubtitle}>Sign in to continue protecting your device</Text>
+          <Text style={styles.welcomeTitle}>{t('Welcome Back')}</Text>
+          <Text style={styles.welcomeSubtitle}>{t('Sign in to continue protecting your device')}</Text>
         </View>
 
         {/* Success banner (after successful registration) */}
@@ -177,7 +179,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
             <Icon name="lock" color={colors.textMuted} size={20} />
             <TextInput
               style={styles.input}
-              placeholder="Password"
+              placeholder={t('Password')}
               placeholderTextColor={colors.textMuted}
               secureTextEntry={!passwordVisible}
               value={password}
@@ -195,7 +197,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
 
           {/* Forgot Password */}
           <TouchableOpacity style={styles.forgotBtn}>
-            <Text style={styles.forgotText}>Forgot Password?</Text>
+            <Text style={styles.forgotText}>{t('Forgot Password?')}</Text>
           </TouchableOpacity>
 
           {/* Sign In Button */}
@@ -216,7 +218,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
                 ) : (
                   <>
                     <Icon name="shield" color="#fff" size={20} />
-                    <Text style={styles.btnText}>Sign In</Text>
+                    <Text style={styles.btnText}>{t('Sign In')}</Text>
                   </>
                 )}
               </View>
@@ -226,14 +228,14 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
 
         {/* Footer links */}
         <View style={[styles.footerRow, { marginTop: 28 }]}>
-          <Text style={styles.footerText}>Don't have an account? </Text>
+          <Text style={styles.footerText}>{t("Don't have an account?")} </Text>
           <TouchableOpacity onPress={onGoToSignUp}>
-            <Text style={styles.linkText}>Create Account</Text>
+            <Text style={styles.linkText}>{t('Create Account')}</Text>
           </TouchableOpacity>
         </View>
 
         <TouchableOpacity style={styles.childSetupBtn} onPress={onSetUpChildDevice}>
-          <Text style={styles.childSetupText}>Setting up a child's device? Enter Linking Code</Text>
+          <Text style={styles.childSetupText}>{t("Setting up a child's device? Enter Linking Code")}</Text>
         </TouchableOpacity>
       </ScrollView>
     </View>

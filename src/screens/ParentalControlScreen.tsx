@@ -18,6 +18,7 @@ import Svg, { Circle, Rect, G } from 'react-native-svg';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { LeafmapView, LeafmapBasemap } from '../components/LeafmapView';
 import { useAppTheme } from '../contexts/ThemeContext';
+import { useLanguage } from '../contexts/LanguageContext';
 import { colors } from '../styles/theme';
 import { Icon } from '../components/Icon';
 import { useParentalControl } from '../hooks/useParentalControl';
@@ -91,6 +92,7 @@ import { TwoStepBindingScreen } from './TwoStepBindingScreen';
 
 export const ParentalControlScreen: React.FC<ParentalControlScreenProps> = ({ onBack, onSignOut, navigation }) => {
   const { colors } = useAppTheme();
+  const { t } = useLanguage();
   const styles = React.useMemo(() => getStyles(colors), [colors]);
 
   const {
@@ -691,15 +693,15 @@ export const ParentalControlScreen: React.FC<ParentalControlScreenProps> = ({ on
               <View style={styles.logoutAlertIconBg}>
                 <Icon name="warning" color="#ef4444" size={32} />
               </View>
-              <Text style={styles.logoutAlertTitle}>Child Device Logged Out</Text>
+              <Text style={styles.logoutAlertTitle}>{t('Child Device Logged Out')}</Text>
               <Text style={styles.logoutAlertMessage}>
-                The child device has unlinked and logged out of the application using the Parent Verification Code.
+                {t('The child device has unlinked and logged out of the application using the Parent Verification Code.')}
               </Text>
               <TouchableOpacity
                 style={styles.logoutAlertBtn}
                 onPress={() => setShowChildLogoutModal(false)}
               >
-                <Text style={styles.logoutAlertBtnText}>Acknowledge Alert</Text>
+                <Text style={styles.logoutAlertBtnText}>{t('Acknowledge Alert')}</Text>
               </TouchableOpacity>
             </View>
           </View>
@@ -720,10 +722,10 @@ export const ParentalControlScreen: React.FC<ParentalControlScreenProps> = ({ on
               <Icon name="warning" color="#ef4444" size={40} />
             </View>
             <Text style={[styles.logoutAlertTitle, { color: '#ef4444', fontSize: 20 }]}>
-              🚨 EMERGENCY SOS DISTRESS ALERT!
+              {t('🚨 EMERGENCY SOS DISTRESS ALERT!')}
             </Text>
             <Text style={[styles.logoutAlertMessage, { fontSize: 14, color: '#ffffff' }]}>
-              Emergency panic alarm triggered from <Text style={{ fontWeight: 'bold', color: '#ef4444' }}>{activeChild?.name || 'Child Device'}</Text>!
+              {t('Emergency panic alarm triggered from')} <Text style={{ fontWeight: 'bold', color: '#ef4444' }}>{activeChild?.name || 'Child Device'}</Text>!
             </Text>
             <Text style={{ color: '#94a3b8', fontSize: 12, marginBottom: 16, textAlign: 'center' }}>
               📍 GPS Coordinates: 13.0827° N, 80.2707° E (Live Telemetry Transmitted)
@@ -736,7 +738,7 @@ export const ParentalControlScreen: React.FC<ParentalControlScreenProps> = ({ on
                   setActiveTab('Location');
                 }}
               >
-                <Text style={styles.logoutAlertBtnText}>View GPS Map</Text>
+                <Text style={styles.logoutAlertBtnText}>{t('View GPS Map')}</Text>
               </TouchableOpacity>
               <TouchableOpacity
                 style={[styles.logoutAlertBtn, { flex: 1, backgroundColor: '#ef4444' }]}
@@ -744,7 +746,7 @@ export const ParentalControlScreen: React.FC<ParentalControlScreenProps> = ({ on
                   await resolveSOS(true);
                 }}
               >
-                <Text style={styles.logoutAlertBtnText}>Acknowledge SOS</Text>
+                <Text style={styles.logoutAlertBtnText}>{t('Acknowledge SOS')}</Text>
               </TouchableOpacity>
             </View>
           </View>
@@ -780,8 +782,8 @@ export const ParentalControlScreen: React.FC<ParentalControlScreenProps> = ({ on
           <Icon name="arrow-back" color={colors.text} size={20} />
         </TouchableOpacity>
         <View style={styles.headerTitleContainer}>
-          <Text style={styles.headerTitle}>Parental Control Shield</Text>
-          <Text style={styles.headerSubtitle}>Manage and protect child devices</Text>
+          <Text style={styles.headerTitle}>{t('Parental Control Shield')}</Text>
+          <Text style={styles.headerSubtitle}>{t('Manage and protect child devices')}</Text>
         </View>
         <View style={{ position: 'relative' }}>
           <TouchableOpacity style={{ padding: 8, marginLeft: 4 }} onPress={() => setShowMenu(true)}>
@@ -849,7 +851,7 @@ export const ParentalControlScreen: React.FC<ParentalControlScreenProps> = ({ on
                     onPress={handleParentSignOut}
                   >
                     <Icon name="exit-to-app" color={colors.redDanger} size={16} />
-                    <Text style={[styles.menuText, { color: colors.redDanger }]}>Sign Out Parent</Text>
+                    <Text style={[styles.menuText, { color: colors.redDanger }]}>{t('Sign Out Parent')}</Text>
                   </TouchableOpacity>
                 )}
               </TouchableOpacity>
@@ -957,9 +959,9 @@ export const ParentalControlScreen: React.FC<ParentalControlScreenProps> = ({ on
               <Text style={styles.subHeaderTag}>CREATE PROFILE</Text>
             </View>
 
-            <Text style={styles.subMainTitle}>Add New Child Profile</Text>
+            <Text style={styles.subMainTitle}>{t('Add New Child Profile')}</Text>
             <Text style={styles.subDescription}>
-              Enter your child's name and age to create a profile and generate a linking code.
+              {t("Enter your child's name and age to create a profile and generate a linking code.")}
             </Text>
 
             <View style={{ width: '100%', marginBottom: 20 }}>
@@ -995,7 +997,7 @@ export const ParentalControlScreen: React.FC<ParentalControlScreenProps> = ({ on
               {isCreatingChild ? (
                 <ActivityIndicator color="#fff" size="small" />
               ) : (
-                <Text style={styles.primaryBtnText}>Create Profile</Text>
+                <Text style={styles.primaryBtnText}>{t('Create Profile')}</Text>
               )}
             </TouchableOpacity>
           </View>
@@ -1011,17 +1013,17 @@ export const ParentalControlScreen: React.FC<ParentalControlScreenProps> = ({ on
                 <Icon name="phonelink-setup" color={colors.purpleAccent} size={32} />
               </View>
               <Text style={{ color: colors.text, fontSize: 22, fontWeight: 'bold', textAlign: 'center' }}>
-                Pair Child Device
+                {t('Pair Child Device')}
               </Text>
               <Text style={{ color: colors.textMuted, fontSize: 13, textAlign: 'center', marginTop: 6, lineHeight: 18, paddingHorizontal: 12 }}>
-                No child device is linked yet. Enter this 6-digit Linking Code on your child's phone to connect and view their dashboard.
+                {t("No child device is linked yet. Enter this 6-digit Linking Code on your child's phone to connect and view their dashboard.")}
               </Text>
             </View>
 
             <View style={styles.codeContainer}>
-              <Text style={styles.codeLabel}>YOUR PARENT LINKING CODE</Text>
+              <Text style={styles.codeLabel}>{t('YOUR PARENT LINKING CODE')}</Text>
               <Text style={styles.codeText}>{pairingCode || '819-860'}</Text>
-              <Text style={styles.codeSub}>Use this code on the child device when setting up Child Mode.</Text>
+              <Text style={styles.codeSub}>{t('Use this code on the child device when setting up Child Mode.')}</Text>
             </View>
 
             <View style={{ backgroundColor: colors.cardBackgroundLight, padding: 18, borderRadius: 14, borderWidth: 1, borderColor: colors.border, marginBottom: 24 }}>
@@ -1056,7 +1058,7 @@ export const ParentalControlScreen: React.FC<ParentalControlScreenProps> = ({ on
                     style={[styles.tab, isSelected && styles.tabActive]}
                     onPress={() => setActiveTab(tab)}
                   >
-                    <Text style={[styles.tabText, isSelected && styles.tabTextActive]}>{tab}</Text>
+                    <Text style={[styles.tabText, isSelected && styles.tabTextActive]}>{t(tab)}</Text>
                   </TouchableOpacity>
                 );
               })}
@@ -1220,13 +1222,13 @@ export const ParentalControlScreen: React.FC<ParentalControlScreenProps> = ({ on
                   >
                     <Icon name={deviceLocked ? 'lock-open' : 'lock'} color={colors.text} size={18} />
                     <Text style={styles.remoteLockBtnText}>
-                      {deviceLocked ? 'Unlock Child Device Now' : 'Lock Child Device Remotely'}
+                      {deviceLocked ? t('Unlock Child Device Now') : t('Lock Child Device Remotely')}
                     </Text>
                   </TouchableOpacity>
                 </View>
 
                 {/* App Usage List */}
-                <Text style={styles.blockSectionTitle}>Most Used Apps Today</Text>
+                <Text style={styles.blockSectionTitle}>{t('Most Used Apps Today')}</Text>
                 {(() => {
                   const topAppsSource =
                     Array.isArray(liveSummary?.top_apps) && liveSummary.top_apps.length > 0
@@ -1297,8 +1299,8 @@ export const ParentalControlScreen: React.FC<ParentalControlScreenProps> = ({ on
         {activeTab === 'Limits' && (
           <View style={{ width: '100%' }}>
             <View style={styles.settingCard}>
-              <Text style={styles.settingTitle}>Daily Screen Time Limit</Text>
-              <Text style={styles.settingSub}>Set total minutes/hours allowed per day</Text>
+              <Text style={styles.settingTitle}>{t('Daily Screen Time Limit')}</Text>
+              <Text style={styles.settingSub}>{t('Set total minutes/hours allowed per day')}</Text>
 
               <View style={styles.limitValueRow}>
                 <Text style={styles.limitBoundary}>0h</Text>
@@ -1396,7 +1398,7 @@ export const ParentalControlScreen: React.FC<ParentalControlScreenProps> = ({ on
             <View style={[styles.settingCard, { marginBottom: 16 }]}>
               <View style={styles.switchRow}>
                 <View style={{ flex: 1, marginRight: 12 }}>
-                  <Text style={styles.settingTitle}>Google Play Store Downloads</Text>
+                  <Text style={styles.settingTitle}>{t('Google Play Store Downloads')}</Text>
                   <Text style={styles.settingSub}>
                     {blockPlayStore
                       ? 'Require Approval & Block Store active on child device'
@@ -1448,7 +1450,7 @@ export const ParentalControlScreen: React.FC<ParentalControlScreenProps> = ({ on
               </View>
             )}
 
-            <Text style={styles.blockSectionTitle}>App Restriction Policies</Text>
+            <Text style={styles.blockSectionTitle}>{t('App Restriction Policies')}</Text>
             {apps.map(app => {
               const pkgName = app.package_name || app.app_id;
               const isBlocked = app.is_blocked;
@@ -1590,14 +1592,14 @@ export const ParentalControlScreen: React.FC<ParentalControlScreenProps> = ({ on
 
         {activeTab === 'Filter' && (
           <View style={{ width: '100%' }}>
-            <Text style={styles.blockSectionTitle}>Content Category Filter</Text>
+            <Text style={styles.blockSectionTitle}>{t('Content Category Filter')}</Text>
             
             {/* Search Input Bar */}
             <View style={styles.searchContainer}>
               <Icon name="search" color={colors.textMuted} size={18} />
               <TextInput
                 style={styles.searchInput}
-                placeholder="Search"
+                placeholder={t('Search')}
                 placeholderTextColor={colors.textMuted}
                 value={categorySearchQuery}
                 onChangeText={setCategorySearchQuery}
@@ -1692,22 +1694,22 @@ export const ParentalControlScreen: React.FC<ParentalControlScreenProps> = ({ on
                 })}
             </View>
 
-            <Text style={[styles.blockSectionTitle, { marginTop: 24 }]}>Custom Domain Filter</Text>
+            <Text style={[styles.blockSectionTitle, { marginTop: 24 }]}>{t('Custom Domain Filter')}</Text>
             <View style={styles.settingCard}>
-              <Text style={styles.settingTitle}>Website Domain Filter</Text>
-              <Text style={styles.settingSub}>Block inappropriate or unwanted web content</Text>
+              <Text style={styles.settingTitle}>{t('Website Domain Filter')}</Text>
+              <Text style={styles.settingSub}>{t('Block inappropriate or unwanted web content')}</Text>
 
               <View style={styles.addUrlRow}>
                 <TextInput
                   style={styles.urlInput}
-                  placeholder="Enter domain (e.g. facebook.com)"
+                  placeholder={t('Enter domain (e.g. facebook.com)')}
                   placeholderTextColor={colors.textMuted}
                   value={customUrlInput}
                   onChangeText={setCustomUrlInput}
                   autoCapitalize="none"
                 />
                 <TouchableOpacity style={styles.addUrlBtn} onPress={handleAddUrl}>
-                  <Text style={styles.addUrlBtnText}>Add</Text>
+                  <Text style={styles.addUrlBtnText}>{t('Add')}</Text>
                 </TouchableOpacity>
               </View>
             </View>
@@ -1730,8 +1732,8 @@ export const ParentalControlScreen: React.FC<ParentalControlScreenProps> = ({ on
             <View style={styles.settingCard}>
               <View style={styles.switchRow}>
                 <View style={{ flex: 1 }}>
-                  <Text style={styles.settingTitle}>Enable Location Tracking</Text>
-                  <Text style={styles.settingSub}>Track child's device location and enforce safe zone</Text>
+                  <Text style={styles.settingTitle}>{t('Enable Location Tracking')}</Text>
+                  <Text style={styles.settingSub}>{t("Track child's device location and enforce safe zone")}</Text>
                 </View>
                 <Switch
                   value={locationTrackingEnabled}
@@ -1745,8 +1747,8 @@ export const ParentalControlScreen: React.FC<ParentalControlScreenProps> = ({ on
             <View style={[styles.settingCard, { marginTop: 12 }]}>
               <View style={styles.switchRow}>
                 <View style={{ flex: 1 }}>
-                  <Text style={styles.settingTitle}>Enable Geofence</Text>
-                  <Text style={styles.settingSub}>Enforce safe zone boundaries on the map</Text>
+                  <Text style={styles.settingTitle}>{t('Enable Geofence')}</Text>
+                  <Text style={styles.settingSub}>{t('Enforce safe zone boundaries on the map')}</Text>
                 </View>
                 <Switch
                   value={geofenceEnabled}
@@ -1779,7 +1781,7 @@ export const ParentalControlScreen: React.FC<ParentalControlScreenProps> = ({ on
                     {isChildMapLoading ? (
                       <ActivityIndicator size="small" color="#fff" />
                     ) : (
-                      <Text style={styles.childRefreshBtnText}>Refresh</Text>
+                      <Text style={styles.childRefreshBtnText}>{t('Refresh')}</Text>
                     )}
                   </TouchableOpacity>
                 </View>
@@ -1963,23 +1965,23 @@ export const ParentalControlScreen: React.FC<ParentalControlScreenProps> = ({ on
           <View style={{ width: '100%' }}>
             {/* 1. Weekly Summary Overview */}
             <View style={styles.reportCard}>
-              <Text style={styles.reportCardMainTitle}>Weekly Summary Overview</Text>
+              <Text style={styles.reportCardMainTitle}>{t('Weekly Summary Overview')}</Text>
               <Text style={styles.reportCardSubtitle}>Report period: {reportDate}</Text>
               <View style={styles.summaryStatsRow}>
                 <View style={styles.summaryStatCol}>
-                  <Text style={styles.summaryStatLabel}>TODAY'S USAGE</Text>
+                  <Text style={styles.summaryStatLabel}>{t("TODAY'S USAGE")}</Text>
                   <Text style={styles.summaryStatValue}>
                     {Math.floor(reportUsageMinutes / 60)}h {reportUsageMinutes % 60}m
                   </Text>
                 </View>
                 <View style={styles.summaryStatCol}>
-                  <Text style={styles.summaryStatLabel}>DAILY LIMIT</Text>
+                  <Text style={styles.summaryStatLabel}>{t('DAILY LIMIT')}</Text>
                   <Text style={styles.summaryStatValue}>
                     {Math.floor(reportLimitMinutes / 60)}h {reportLimitMinutes % 60}m
                   </Text>
                 </View>
                 <View style={styles.summaryStatCol}>
-                  <Text style={styles.summaryStatLabel}>LIMIT BREACHES</Text>
+                  <Text style={styles.summaryStatLabel}>{t('LIMIT BREACHES')}</Text>
                   <Text style={[styles.summaryStatValue, { color: reportLimitBreaches > 0 ? colors.pinkAccent : colors.greenSuccess }]}>
                     {reportLimitBreaches} {reportLimitBreaches === 1 ? 'Time' : 'Times'}
                   </Text>
@@ -1987,15 +1989,15 @@ export const ParentalControlScreen: React.FC<ParentalControlScreenProps> = ({ on
               </View>
               <View style={[styles.summaryStatsRow, { marginTop: 12 }]}>
                 <View style={styles.summaryStatCol}>
-                  <Text style={styles.summaryStatLabel}>BLOCKED ATTEMPTS</Text>
+                  <Text style={styles.summaryStatLabel}>{t('BLOCKED ATTEMPTS')}</Text>
                   <Text style={styles.summaryStatValue}>{reportBlockedAttempts}</Text>
                 </View>
                 <View style={styles.summaryStatCol}>
-                  <Text style={styles.summaryStatLabel}>BLOCKED APPS</Text>
+                  <Text style={styles.summaryStatLabel}>{t('BLOCKED APPS')}</Text>
                   <Text style={styles.summaryStatValue}>{reportFlaggedApps}</Text>
                 </View>
                 <View style={styles.summaryStatCol}>
-                  <Text style={styles.summaryStatLabel}>BATTERY</Text>
+                  <Text style={styles.summaryStatLabel}>{t('BATTERY')}</Text>
                   <Text style={styles.summaryStatValue}>
                     {reportBatteryPct != null ? `${reportBatteryPct}%` : '--'}
                   </Text>
@@ -2099,9 +2101,9 @@ export const ParentalControlScreen: React.FC<ParentalControlScreenProps> = ({ on
         {activeTab === 'Alerts' && (
           <View style={{ width: '100%' }}>
             <View style={styles.alertsCard}>
-              <Text style={styles.alertsCardTitle}>Notification Preferences</Text>
+              <Text style={styles.alertsCardTitle}>{t('Notification Preferences')}</Text>
               <Text style={styles.alertsCardSub}>
-                Receive alerts when your child visits restricted sites or leaves the safe zone.
+                {t('Receive alerts when your child visits restricted sites or leaves the safe zone.')}
               </Text>
 
               {/* Email Alerts Section */}
@@ -2109,7 +2111,7 @@ export const ParentalControlScreen: React.FC<ParentalControlScreenProps> = ({ on
                 <View style={styles.alertOptionHeader}>
                   <View style={styles.alertIconRow}>
                     <Icon name="email" color={colors.cyanAccent} size={22} />
-                    <Text style={styles.alertOptionTitle}>Email Alerts</Text>
+                    <Text style={styles.alertOptionTitle}>{t('Email Alerts')}</Text>
                   </View>
                   <Switch
                     value={emailAlertsEnabled}
@@ -2118,7 +2120,7 @@ export const ParentalControlScreen: React.FC<ParentalControlScreenProps> = ({ on
                   />
                 </View>
                 <Text style={styles.alertOptionSub}>
-                  Send notifications to your registered email
+                  {t('Send notifications to your registered email')}
                 </Text>
                 <TextInput
                   style={styles.alertsInput}
@@ -2138,7 +2140,7 @@ export const ParentalControlScreen: React.FC<ParentalControlScreenProps> = ({ on
                 <View style={styles.alertOptionHeader}>
                   <View style={styles.alertIconRow}>
                     <Icon name="phone" color={colors.purpleAccent} size={22} />
-                    <Text style={styles.alertOptionTitle}>SMS / Phone Alerts</Text>
+                    <Text style={styles.alertOptionTitle}>{t('SMS / Phone Alerts')}</Text>
                   </View>
                   <Switch
                     value={smsAlertsEnabled}
@@ -2175,7 +2177,7 @@ export const ParentalControlScreen: React.FC<ParentalControlScreenProps> = ({ on
                   }
                 }}
               >
-                <Text style={styles.primaryBtnText}>Save Authentication & Alert Settings</Text>
+                <Text style={styles.primaryBtnText}>{t('Save Authentication & Alert Settings')}</Text>
               </TouchableOpacity>
             </View>
           </View>
@@ -2184,7 +2186,7 @@ export const ParentalControlScreen: React.FC<ParentalControlScreenProps> = ({ on
         {activeTab === 'SOS' && (
           <View style={styles.sosSimulationView}>
             <Icon name="warning" color={colors.redDanger} size={48} />
-            <Text style={styles.sosPrompt}>Simulate a panic alarm event from the child device.</Text>
+            <Text style={styles.sosPrompt}>{t('Simulate a panic alarm event from the child device.')}</Text>
             <TouchableOpacity
               style={[styles.primaryBtn, { backgroundColor: colors.redDanger }]}
               onPress={() => {
@@ -2193,7 +2195,7 @@ export const ParentalControlScreen: React.FC<ParentalControlScreenProps> = ({ on
                 setActiveTab('Overview');
               }}
             >
-              <Text style={styles.primaryBtnText}>Trigger Simulated SOS</Text>
+              <Text style={styles.primaryBtnText}>{t('Trigger Simulated SOS')}</Text>
             </TouchableOpacity>
 
             {renderNotificationSettings('Emergency SOS', notifySosPhone, setNotifySosPhone, notifySosEmail, setNotifySosEmail)}

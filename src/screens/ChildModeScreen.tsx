@@ -21,6 +21,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import LinearGradient from 'react-native-linear-gradient';
 import Svg, { Circle as SvgCircle } from 'react-native-svg';
 import { useAppTheme } from '../contexts/ThemeContext';
+import { useLanguage } from '../contexts/LanguageContext';
 import { colors } from '../styles/theme';
 import { Icon } from '../components/Icon';
 import { Storage } from '../utils/storage';
@@ -37,6 +38,7 @@ interface ChildModeScreenProps {
 
 export const ChildModeScreen: React.FC<ChildModeScreenProps> = ({ onUnlink, onFixPermissions }) => {
   const { colors, mode } = useAppTheme();
+  const { t } = useLanguage();
   const styles = React.useMemo(() => getStyles(colors), [colors]);
 
   const [sosActive, setSosActive] = useState(false);
@@ -382,8 +384,8 @@ export const ChildModeScreen: React.FC<ChildModeScreenProps> = ({ onUnlink, onFi
             <Icon name="menu" color={colors.text} size={22} />
           </TouchableOpacity>
           <View style={styles.headerTitleCenter}>
-            <Text style={styles.headerTitle}>Child Overview</Text>
-            <Text style={styles.headerSubtitle}>Stay safe & connected</Text>
+            <Text style={styles.headerTitle}>{t('Child Overview')}</Text>
+            <Text style={styles.headerSubtitle}>{t('Stay safe & connected')}</Text>
           </View>
           <TouchableOpacity style={styles.headerBtn}>
             <View style={{ position: 'relative' }}>
@@ -424,8 +426,8 @@ export const ChildModeScreen: React.FC<ChildModeScreenProps> = ({ onUnlink, onFi
         <View style={styles.profileHeader}>
           <Image source={require('../assets/child_avatar.png')} style={styles.avatarImage} />
           <View style={styles.profileTexts}>
-            <Text style={styles.profileName}>Hello, {childName}</Text>
-            <Text style={styles.managedText}>Managed securely by Parent Account</Text>
+            <Text style={styles.profileName}>{t('Hello,')} {childName}</Text>
+            <Text style={styles.managedText}>{t('Managed securely by Parent Account')}</Text>
           </View>
           <Icon name="chevron-right" color={colors.textMuted} size={18} />
         </View>
@@ -437,9 +439,9 @@ export const ChildModeScreen: React.FC<ChildModeScreenProps> = ({ onUnlink, onFi
               <Icon name="shield" color="#E50914" size={28} />
             </View>
             <View style={styles.systemStatusTextContainer}>
-              <Text style={styles.systemStatusLabel}>SHIELD ACTIVE</Text>
-              <Text style={[styles.systemStatusValue, { color: '#E50914' }]}>SECURED BY PARENT</Text>
-              <Text style={styles.systemStatusDesc}>Background telemetry sync loop running (10s ping)</Text>
+              <Text style={styles.systemStatusLabel}>{t('SHIELD ACTIVE')}</Text>
+              <Text style={[styles.systemStatusValue, { color: '#E50914' }]}>{t('SECURED BY PARENT')}</Text>
+              <Text style={styles.systemStatusDesc}>{t('Background telemetry sync loop running (10s ping)')}</Text>
             </View>
           </View>
           <View style={[styles.checkCircleBg, { backgroundColor: '#E5091415' }]}>
@@ -453,7 +455,7 @@ export const ChildModeScreen: React.FC<ChildModeScreenProps> = ({ onUnlink, onFi
           <View style={styles.timeCard}>
             <View style={styles.cardHeaderRow}>
               <Icon name="schedule" color={colors.purpleAccent} size={20} />
-              <Text style={styles.cardHeaderTitle}>Daily Screen Time</Text>
+              <Text style={styles.cardHeaderTitle}>{t('Daily Screen Time')}</Text>
             </View>
             <View style={styles.circleContainer}>
               <Svg width={110} height={110} viewBox="0 0 100 100">
@@ -493,7 +495,7 @@ export const ChildModeScreen: React.FC<ChildModeScreenProps> = ({ onUnlink, onFi
           <View style={styles.appsCard}>
             <View style={styles.cardHeaderRow}>
               <Icon name="apps" color={colors.blueAccent} size={20} />
-              <Text style={styles.cardHeaderTitle}>Apps Used Today</Text>
+              <Text style={styles.cardHeaderTitle}>{t('Apps Used Today')}</Text>
             </View>
             <View style={styles.appsList}>
               {appUsage.length > 0 ? (
@@ -522,17 +524,17 @@ export const ChildModeScreen: React.FC<ChildModeScreenProps> = ({ onUnlink, onFi
           <View style={styles.statGridCard}>
             <View style={styles.statCardHeader}>
               <Icon name="notifications" color={colors.purpleAccent} size={20} />
-              <Text style={styles.statCardTitle}>Notifications Today</Text>
+              <Text style={styles.statCardTitle}>{t('Notifications Today')}</Text>
             </View>
             <Text style={styles.statCardValue}>{childProfile?.notificationsToday ?? 0}</Text>
-            <Text style={styles.statCardSub}>Total Notifications</Text>
+            <Text style={styles.statCardSub}>{t('Total Notifications')}</Text>
           </View>
 
           {/* Card 4: Battery */}
           <View style={styles.statGridCard}>
             <View style={styles.statCardHeader}>
               <Icon name={isCharging ? 'battery-charging-full' : 'battery-std'} color={batteryLevel != null ? colors.greenSuccess : colors.textMuted} size={20} />
-              <Text style={styles.statCardTitle}>Battery</Text>
+              <Text style={styles.statCardTitle}>{t('Battery')}</Text>
             </View>
             <Text style={[styles.statCardValue, { color: batteryLevel != null ? colors.greenSuccess : colors.textMuted }]}>
               {batteryLevel != null ? `${batteryLevel}%` : '--'}
@@ -540,7 +542,7 @@ export const ChildModeScreen: React.FC<ChildModeScreenProps> = ({ onUnlink, onFi
             <View style={styles.batterySubRow}>
               <Icon name={isCharging ? 'flash-on' : 'battery-std'} color={batteryLevel != null ? colors.greenSuccess : colors.textMuted} size={12} />
               <Text style={styles.batterySubText}>
-                {isCharging === true ? 'Charging' : isCharging === false ? 'On Battery' : '--'}
+                {isCharging === true ? t('Charging') : isCharging === false ? t('On Battery') : '--'}
               </Text>
             </View>
           </View>
@@ -586,14 +588,14 @@ export const ChildModeScreen: React.FC<ChildModeScreenProps> = ({ onUnlink, onFi
 
             {/* Emergency Help Texts */}
             <View style={styles.emergencyHelpTexts}>
-              <Text style={styles.emergencyHelpTitle}>🚨 TRIGGER DISTRESS SOS</Text>
+              <Text style={styles.emergencyHelpTitle}>{t('🚨 TRIGGER DISTRESS SOS')}</Text>
               <Text style={[styles.emergencyHelpSubtitle, sosActive && { color: colors.greenSuccess }]}>
-                {sosActive ? 'DISTRESS BROADCASTING' : 'HOLD FOR 3 SECONDS'}
+                {sosActive ? t('DISTRESS BROADCASTING') : t('HOLD FOR 3 SECONDS')}
               </Text>
               <Text style={styles.emergencyHelpDesc}>
                 {sosActive 
-                  ? 'Distress alarm and GPS telemetry details successfully transmitted to parent.' 
-                  : 'Emergency alert will be sent to your parent with your location.'}
+                  ? t('Distress alarm and GPS telemetry details successfully transmitted to parent.') 
+                  : t('Emergency alert will be sent to your parent with your location.')}
               </Text>
             </View>
           </View>
@@ -613,7 +615,7 @@ export const ChildModeScreen: React.FC<ChildModeScreenProps> = ({ onUnlink, onFi
             setShowUnlinkModal(true);
           }}
         >
-          <Text style={styles.unlinkBtnText}>Unlink and Disassociate Device</Text>
+          <Text style={styles.unlinkBtnText}>{t('Unlink and Disassociate Device')}</Text>
         </TouchableOpacity>
       </ScrollView>
 
@@ -622,15 +624,15 @@ export const ChildModeScreen: React.FC<ChildModeScreenProps> = ({ onUnlink, onFi
         <View style={styles.modalOverlay}>
           <View style={styles.modalContent}>
             <View style={styles.modalHeader}>
-              <Text style={styles.modalTitle}>Parent Verification Required</Text>
+              <Text style={styles.modalTitle}>{t('Parent Verification Required')}</Text>
               <TouchableOpacity onPress={() => { setShowUnlinkModal(false); setEnteredPin(''); setPinError(''); }}>
                 <Icon name="close" color={colors.textMuted} size={20} />
               </TouchableOpacity>
             </View>
-            <Text style={styles.modalDesc}>Enter the 6-digit Parent Unlink Code to authorize unlinking this child device.</Text>
+            <Text style={styles.modalDesc}>{t('Enter the 6-digit Parent Unlink Code to authorize unlinking this child device.')}</Text>
             <TextInput
               style={styles.pinInput}
-              placeholder="6-digit Code (e.g. 482-391)"
+              placeholder={t('6-digit Code (e.g. 482-391)')}
               placeholderTextColor={colors.textMuted}
               value={enteredPin}
               onChangeText={(text) => {
@@ -642,7 +644,7 @@ export const ChildModeScreen: React.FC<ChildModeScreenProps> = ({ onUnlink, onFi
             />
             {!!pinError && <Text style={styles.pinErrorText}>{pinError}</Text>}
             <TouchableOpacity style={styles.verifyBtn} onPress={handleVerifyUnlink}>
-              <Text style={styles.verifyBtnText}>Verify &amp; Unlink Device</Text>
+              <Text style={styles.verifyBtnText}>{t('Verify & Unlink Device')}</Text>
             </TouchableOpacity>
           </View>
         </View>

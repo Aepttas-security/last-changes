@@ -18,6 +18,7 @@ import Svg, {
   Stop,
 } from 'react-native-svg';
 import { useAppTheme } from '../contexts/ThemeContext';
+import { useLanguage } from '../contexts/LanguageContext';
 import { colors } from '../styles/theme';
 import { Icon } from '../components/Icon';
 import { registerUser, AuthError } from '../data/authRepository';
@@ -33,6 +34,7 @@ export const SignUpScreen: React.FC<SignUpScreenProps> = ({
   onGoToLogin,
 }) => {
   const { colors, mode, toggleTheme } = useAppTheme();
+  const { t } = useLanguage();
   const styles = React.useMemo(() => getStyles(colors), [colors]);
 
   const [name, setName] = useState('');
@@ -132,15 +134,15 @@ export const SignUpScreen: React.FC<SignUpScreenProps> = ({
         </View>
 
         {/* Header */}
-        <Text style={styles.titleText}>Aepttas Shield</Text>
-        <Text style={styles.subtitleText}>AI-Powered Mobile Security Suite</Text>
+        <Text style={styles.titleText}>{t('Aepttas Shield')}</Text>
+        <Text style={styles.subtitleText}>{t('AI-Powered Mobile Security Suite')}</Text>
 
         <View style={styles.welcomeContainer}>
-          <Text style={styles.welcomeTitle}>{accountType === 'parent' ? 'Create Account' : 'Child Account Creation Form'}</Text>
+          <Text style={styles.welcomeTitle}>{accountType === 'parent' ? t('Create Account') : t('Child Account Creation Form')}</Text>
           <Text style={styles.welcomeSubtitle}>
             {accountType === 'parent' 
-              ? 'Set up your parent account to protect your family' 
-              : 'Onboarding Screen — Specification & Design Guide'}
+              ? t('Set up your parent account to protect your family') 
+              : t('Onboarding Screen — Specification & Design Guide')}
           </Text>
         </View>
 
@@ -150,13 +152,13 @@ export const SignUpScreen: React.FC<SignUpScreenProps> = ({
             style={[styles.toggleBtn, accountType === 'parent' && styles.toggleBtnActive]}
             onPress={() => setAccountType('parent')}
           >
-            <Text style={[styles.toggleText, accountType === 'parent' && styles.toggleTextActive]}>Parent</Text>
+            <Text style={[styles.toggleText, accountType === 'parent' && styles.toggleTextActive]}>{t('Parent')}</Text>
           </TouchableOpacity>
           <TouchableOpacity
             style={[styles.toggleBtn, accountType === 'child' && styles.toggleBtnActive]}
             onPress={() => setAccountType('child')}
           >
-            <Text style={[styles.toggleText, accountType === 'child' && styles.toggleTextActive]}>Child</Text>
+            <Text style={[styles.toggleText, accountType === 'child' && styles.toggleTextActive]}>{t('Child')}</Text>
           </TouchableOpacity>
         </View>
 
@@ -182,12 +184,12 @@ export const SignUpScreen: React.FC<SignUpScreenProps> = ({
           {accountType === 'parent' ? (
             <>
               {/* Full Name */}
-              <Text style={styles.fieldLabel}>Full Name</Text>
+              <Text style={styles.fieldLabel}>{t('Full Name')}</Text>
               <View style={styles.inputWrapper}>
                 <Icon name="person" color={colors.textMuted} size={20} />
                 <TextInput
                   style={styles.input}
-                  placeholder="Enter your full name"
+                  placeholder={t('Enter your full name')}
                   placeholderTextColor={colors.textMuted}
                   value={name}
                   onChangeText={setName}
@@ -196,7 +198,7 @@ export const SignUpScreen: React.FC<SignUpScreenProps> = ({
               </View>
 
               {/* Email */}
-              <Text style={[styles.fieldLabel, { marginTop: 16 }]}>Email Address</Text>
+              <Text style={[styles.fieldLabel, { marginTop: 16 }]}>{t('Email Address')}</Text>
               <View style={styles.inputWrapper}>
                 <Icon name="email" color={colors.textMuted} size={20} />
                 <TextInput
@@ -211,12 +213,12 @@ export const SignUpScreen: React.FC<SignUpScreenProps> = ({
               </View>
 
               {/* Password */}
-              <Text style={[styles.fieldLabel, { marginTop: 16 }]}>Password</Text>
+              <Text style={[styles.fieldLabel, { marginTop: 16 }]}>{t('Password')}</Text>
               <View style={styles.inputWrapper}>
                 <Icon name="lock" color={colors.textMuted} size={20} />
                 <TextInput
                   style={styles.input}
-                  placeholder="Min 6 chars, upper & lowercase"
+                  placeholder={t('Min 6 chars, upper & lowercase')}
                   placeholderTextColor={colors.textMuted}
                   secureTextEntry={!passwordVisible}
                   value={password}
@@ -233,12 +235,12 @@ export const SignUpScreen: React.FC<SignUpScreenProps> = ({
               </View>
 
               {/* Confirm Password */}
-              <Text style={[styles.fieldLabel, { marginTop: 16 }]}>Confirm Password</Text>
+              <Text style={[styles.fieldLabel, { marginTop: 16 }]}>{t('Confirm Password')}</Text>
               <View style={styles.inputWrapper}>
                 <Icon name="lock" color={colors.textMuted} size={20} />
                 <TextInput
                   style={styles.input}
-                  placeholder="Re-enter your password"
+                  placeholder={t('Re-enter your password')}
                   placeholderTextColor={colors.textMuted}
                   secureTextEntry={!confirmPasswordVisible}
                   value={confirmPassword}
@@ -324,12 +326,12 @@ export const SignUpScreen: React.FC<SignUpScreenProps> = ({
               <Text style={styles.inlineHintText}>Toggle the eye icon on the right to reveal or conceal your password as you type. Minimum 8 characters recommended.</Text>
 
               {/* Re-enter Password */}
-              <Text style={[styles.fieldLabel, { marginTop: 16 }]}>Re-enter Password</Text>
+              <Text style={[styles.fieldLabel, { marginTop: 16 }]}>{t('Re-enter Password')}</Text>
               <View style={[styles.inputWrapper, focusedField === 'childConfirmPassword' && styles.inputFocused, isChildConfirmPasswordValid && { borderColor: colors.greenSuccess }]}>
                 <Icon name="lock" color={colors.textMuted} size={20} />
                 <TextInput
                   style={styles.input}
-                  placeholder="Re-enter your password"
+                  placeholder={t('Re-enter your password')}
                   placeholderTextColor={colors.textMuted}
                   secureTextEntry={!confirmPasswordVisible}
                   value={confirmPassword}
@@ -340,23 +342,23 @@ export const SignUpScreen: React.FC<SignUpScreenProps> = ({
                 />
                 <TouchableOpacity style={styles.showHideToggle} onPress={() => setConfirmPasswordVisible(!confirmPasswordVisible)}>
                   <Icon name={confirmPasswordVisible ? 'visibility' : 'visibility-off'} color={colors.purpleAccent} size={16} />
-                  <Text style={styles.showHideText}>{confirmPasswordVisible ? 'Hide' : 'Show'}</Text>
+                  <Text style={styles.showHideText}>{confirmPasswordVisible ? t('Hide') : t('Show')}</Text>
                 </TouchableOpacity>
               </View>
               {confirmPassword.length > 0 && !isChildConfirmPasswordValid && (
-                <Text style={[styles.inlineHintText, { color: colors.redDanger }]}>Passwords do not match.</Text>
+                <Text style={[styles.inlineHintText, { color: colors.redDanger }]}>{t('Passwords do not match.')}</Text>
               )}
               {isChildConfirmPasswordValid && (
-                <Text style={[styles.inlineHintText, { color: colors.greenSuccess }]}>✓ Passwords match!</Text>
+                <Text style={[styles.inlineHintText, { color: colors.greenSuccess }]}>{t('✓ Passwords match!')}</Text>
               )}
 
               {/* Linking Code */}
-              <Text style={[styles.fieldLabel, { marginTop: 16 }]}>Linking Code</Text>
+              <Text style={[styles.fieldLabel, { marginTop: 16 }]}>{t('Linking Code')}</Text>
               <View style={[styles.inputWrapper, focusedField === 'childLinkingCode' && styles.inputFocused]}>
                 <Icon name="vpn-key" color={colors.textMuted} size={20} />
                 <TextInput
                   style={styles.input}
-                  placeholder="Enter linking code from parent device"
+                  placeholder={t('Enter linking code from parent device')}
                   placeholderTextColor={colors.textMuted}
                   value={linkingCode}
                   onChangeText={setLinkingCode}
@@ -365,7 +367,7 @@ export const SignUpScreen: React.FC<SignUpScreenProps> = ({
                   onBlur={() => setFocusedField(null)}
                 />
               </View>
-              <Text style={[styles.inlineHintText, { marginBottom: 24 }]}>Enter the pairing code provided by the parent's Aepttas Shield app.</Text>
+              <Text style={[styles.inlineHintText, { marginBottom: 24 }]}>{t("Enter the pairing code provided by the parent's Aepttas Shield app.")}</Text>
             </>
           )}
 
@@ -392,7 +394,7 @@ export const SignUpScreen: React.FC<SignUpScreenProps> = ({
                     ) : (
                       <>
                         <Icon name="shield" color="#fff" size={20} />
-                        <Text style={styles.btnText}>Register Account & Activate Guard</Text>
+                        <Text style={styles.btnText}>{t('Register Account & Activate Guard')}</Text>
                       </>
                     )}
                   </View>
@@ -400,7 +402,7 @@ export const SignUpScreen: React.FC<SignUpScreenProps> = ({
               ) : (
                 <View style={[styles.gradient, styles.btnDisabledBg]}>
                   <View style={styles.btnContent}>
-                    <Text style={styles.btnTextDisabled}>Register Account & Activate Guard</Text>
+                    <Text style={styles.btnTextDisabled}>{t('Register Account & Activate Guard')}</Text>
                   </View>
                 </View>
               )}
@@ -423,7 +425,7 @@ export const SignUpScreen: React.FC<SignUpScreenProps> = ({
                   ) : (
                     <>
                       <Icon name="shield" color="#fff" size={20} />
-                      <Text style={styles.btnText}>Create Account</Text>
+                      <Text style={styles.btnText}>{t('Create Account')}</Text>
                     </>
                   )}
                 </View>
@@ -434,9 +436,9 @@ export const SignUpScreen: React.FC<SignUpScreenProps> = ({
 
         {/* Back to Login */}
         <View style={styles.footerRow}>
-          <Text style={styles.footerText}>Already have an account? </Text>
+          <Text style={styles.footerText}>{t('Already have an account?')} </Text>
           <TouchableOpacity onPress={onGoToLogin}>
-            <Text style={styles.linkText}>Sign In</Text>
+            <Text style={styles.linkText}>{t('Sign In')}</Text>
           </TouchableOpacity>
         </View>
       </ScrollView>

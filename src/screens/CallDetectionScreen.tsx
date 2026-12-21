@@ -16,6 +16,7 @@ import {
   ActivityIndicator,
 } from 'react-native';
 import { useAppContext } from '../contexts/AppContext';
+import { useLanguage } from '../contexts/LanguageContext';
 import api from '../services/api';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
@@ -62,6 +63,7 @@ interface CallDetectionScreenProps {
 
 const CallDetectionScreen: React.FC<CallDetectionScreenProps> = ({ onBack }) => {
   const { blockedNumbers, callHistory, refreshBlockedNumbers, refreshCallHistory } = useAppContext();
+  const { t } = useLanguage();
   
   const [activeTab, setActiveTab] = useState<'simulator' | 'search' | 'history' | 'spam'>('search');
   const [spamTab, setSpamTab] = useState<'blocked' | 'reports'>('blocked');
@@ -298,13 +300,13 @@ const CallDetectionScreen: React.FC<CallDetectionScreenProps> = ({ onBack }) => 
 
   const renderSearchTab = () => (
     <View style={styles.tabContent}>
-      <Text style={styles.sectionTitle}>Reputation Directory Search</Text>
-      <Text style={styles.sectionSubtitle}>Lookup the trust index of any phone number</Text>
+      <Text style={styles.sectionTitle}>{t('Reputation Directory Search')}</Text>
+      <Text style={styles.sectionSubtitle}>{t('Lookup the trust index of any phone number')}</Text>
 
       <View style={styles.searchContainer}>
         <TextInput
           style={styles.searchInput}
-          placeholder="Enter number (e.g. +91 9940530286)"
+          placeholder={t('Enter number (e.g. +91 9940530286)')}
           placeholderTextColor="#6B6E85"
           value={searchNumber}
           onChangeText={setSearchNumber}
@@ -316,7 +318,7 @@ const CallDetectionScreen: React.FC<CallDetectionScreenProps> = ({ onBack }) => 
           disabled={isSearching}
         >
           <Text style={styles.searchButtonText}>
-            {isSearching ? 'Searching...' : 'Search'}
+            {isSearching ? t('Searching...') : t('Search')}
           </Text>
         </TouchableOpacity>
       </View>
@@ -326,7 +328,7 @@ const CallDetectionScreen: React.FC<CallDetectionScreenProps> = ({ onBack }) => 
         style={styles.addContactButton}
         onPress={() => setShowAddContact(true)}
       >
-        <Text style={styles.addContactButtonText}>Add New Contact</Text>
+        <Text style={styles.addContactButtonText}>{t('Add New Contact')}</Text>
       </TouchableOpacity>
 
       {/* Add Contact Modal */}
@@ -338,11 +340,11 @@ const CallDetectionScreen: React.FC<CallDetectionScreenProps> = ({ onBack }) => 
       >
         <View style={styles.modalOverlay}>
           <View style={styles.modalContainer}>
-            <Text style={styles.modalTitle}>Add New Contact</Text>
+            <Text style={styles.modalTitle}>{t('Add New Contact')}</Text>
             
             <TextInput
               style={styles.modalInput}
-              placeholder="Contact Name"
+              placeholder={t('Contact Name')}
               placeholderTextColor="#6B6E85"
               value={newContactName}
               onChangeText={setNewContactName}
@@ -350,7 +352,7 @@ const CallDetectionScreen: React.FC<CallDetectionScreenProps> = ({ onBack }) => 
             
             <TextInput
               style={styles.modalInput}
-              placeholder="Phone Number"
+              placeholder={t('Phone Number')}
               placeholderTextColor="#6B6E85"
               value={newContactNumber}
               onChangeText={setNewContactNumber}
@@ -366,14 +368,14 @@ const CallDetectionScreen: React.FC<CallDetectionScreenProps> = ({ onBack }) => 
                   setNewContactNumber('');
                 }}
               >
-                <Text style={styles.modalButtonText}>Cancel</Text>
+                <Text style={styles.modalButtonText}>{t('Cancel')}</Text>
               </TouchableOpacity>
               
               <TouchableOpacity 
                 style={[styles.modalButton, styles.modalSaveButton]}
                 onPress={handleAddContact}
               >
-                <Text style={styles.modalButtonText}>Save</Text>
+                <Text style={styles.modalButtonText}>{t('Save')}</Text>
               </TouchableOpacity>
             </View>
           </View>
@@ -483,7 +485,7 @@ const CallDetectionScreen: React.FC<CallDetectionScreenProps> = ({ onBack }) => 
 
     return (
       <View style={styles.tabContent}>
-        <Text style={styles.sectionTitle}>CALL HISTORY LOGS</Text>
+        <Text style={styles.sectionTitle}>{t('CALL HISTORY LOGS')}</Text>
         
         <FlatList
           data={historyItems}
@@ -535,7 +537,7 @@ const CallDetectionScreen: React.FC<CallDetectionScreenProps> = ({ onBack }) => 
                 </Text>
                 
                 <TouchableOpacity style={styles.blockButton}>
-                  <Text style={styles.blockButtonText}>Block</Text>
+                  <Text style={styles.blockButtonText}>{t('Block')}</Text>
                 </TouchableOpacity>
               </View>
             </View>
@@ -558,13 +560,13 @@ const CallDetectionScreen: React.FC<CallDetectionScreenProps> = ({ onBack }) => 
             style={[styles.subTab, spamTab === 'blocked' && styles.activeSubTab]}
             onPress={() => setSpamTab('blocked')}
           >
-            <Text style={[styles.subTabText, spamTab === 'blocked' && styles.activeSubTabText]}>Blocked Numbers</Text>
+            <Text style={[styles.subTabText, spamTab === 'blocked' && styles.activeSubTabText]}>{t('Blocked Numbers')}</Text>
           </TouchableOpacity>
           <TouchableOpacity
             style={[styles.subTab, spamTab === 'reports' && styles.activeSubTab]}
             onPress={() => setSpamTab('reports')}
           >
-            <Text style={[styles.subTabText, spamTab === 'reports' && styles.activeSubTabText]}>Community Reports</Text>
+            <Text style={[styles.subTabText, spamTab === 'reports' && styles.activeSubTabText]}>{t('Community Reports')}</Text>
           </TouchableOpacity>
         </View>
 
@@ -581,11 +583,11 @@ const CallDetectionScreen: React.FC<CallDetectionScreenProps> = ({ onBack }) => 
                   <Text style={styles.spamDate}>{new Date(item.block_date).toLocaleString()}</Text>
                 </View>
                 <TouchableOpacity style={styles.unblockButton}>
-                  <Text style={styles.unblockButtonText}>Unblock</Text>
+                  <Text style={styles.unblockButtonText}>{t('Unblock')}</Text>
                 </TouchableOpacity>
               </View>
             )}
-            ListEmptyComponent={<Text style={styles.placeholderText}>No blocked numbers found.</Text>}
+            ListEmptyComponent={<Text style={styles.placeholderText}>{t('No blocked numbers found.')}</Text>}
           />
         ) : (
           <FlatList
@@ -600,11 +602,11 @@ const CallDetectionScreen: React.FC<CallDetectionScreenProps> = ({ onBack }) => 
                   <Text style={styles.spamDate}>{new Date(item.created_at).toLocaleString()}</Text>
                 </View>
                 <View style={styles.reportsBadge}>
-                  <Text style={styles.reportsBadgeText}>Reported</Text>
+                  <Text style={styles.reportsBadgeText}>{t('Reported')}</Text>
                 </View>
               </View>
             )}
-            ListEmptyComponent={<Text style={styles.placeholderText}>No community reports found.</Text>}
+            ListEmptyComponent={<Text style={styles.placeholderText}>{t('No community reports found.')}</Text>}
           />
         )}
       </View>
@@ -619,7 +621,7 @@ const CallDetectionScreen: React.FC<CallDetectionScreenProps> = ({ onBack }) => 
     <View style={styles.container}>
       {/* Header */}
       <View style={styles.header}>
-        <Text style={styles.headerTitle}>Real-Time Call Shield & Spam Analysis Hub</Text>
+        <Text style={styles.headerTitle}>{t('Real-Time Call Shield & Spam Analysis Hub')}</Text>
       </View>
 
       {/* Tab Navigation */}
@@ -629,7 +631,7 @@ const CallDetectionScreen: React.FC<CallDetectionScreenProps> = ({ onBack }) => 
           onPress={() => setActiveTab('simulator')}
         >
           <Text style={[styles.tabText, activeTab === 'simulator' && styles.activeTabText]}>
-            Live Call Simulator
+            {t('Live Call Simulator')}
           </Text>
         </TouchableOpacity>
         
@@ -638,7 +640,7 @@ const CallDetectionScreen: React.FC<CallDetectionScreenProps> = ({ onBack }) => 
           onPress={() => setActiveTab('search')}
         >
           <Text style={[styles.tabText, activeTab === 'search' && styles.activeTabText]}>
-            Number Search
+            {t('Number Search')}
           </Text>
         </TouchableOpacity>
         
@@ -647,7 +649,7 @@ const CallDetectionScreen: React.FC<CallDetectionScreenProps> = ({ onBack }) => 
           onPress={() => setActiveTab('history')}
         >
           <Text style={[styles.tabText, activeTab === 'history' && styles.activeTabText]}>
-            Call History
+            {t('Call History')}
           </Text>
         </TouchableOpacity>
         
@@ -656,7 +658,7 @@ const CallDetectionScreen: React.FC<CallDetectionScreenProps> = ({ onBack }) => 
           onPress={() => setActiveTab('spam')}
         >
           <Text style={[styles.tabText, activeTab === 'spam' && styles.activeTabText]}>
-            Spam & Blocked
+            {t('Spam & Blocked')}
           </Text>
         </TouchableOpacity>
       </View>
@@ -668,8 +670,8 @@ const CallDetectionScreen: React.FC<CallDetectionScreenProps> = ({ onBack }) => 
         {activeTab === 'spam' && renderSpamTab()}
         {activeTab === 'simulator' && (
           <View style={styles.tabContent}>
-            <Text style={styles.sectionTitle}>Live Call Simulator</Text>
-            <Text style={styles.placeholderText}>Call simulation coming soon...</Text>
+            <Text style={styles.sectionTitle}>{t('Live Call Simulator')}</Text>
+            <Text style={styles.placeholderText}>{t('Call simulation coming soon...')}</Text>
           </View>
         )}
       </ScrollView>

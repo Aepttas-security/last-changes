@@ -10,6 +10,7 @@ import {
 } from 'react-native';
 import Svg, { Circle, Path, G } from 'react-native-svg';
 import { useAppTheme } from '../contexts/ThemeContext';
+import { useLanguage } from '../contexts/LanguageContext';
 import { Icon } from '../components/Icon';
 import { Storage } from '../utils/storage';
 
@@ -25,6 +26,7 @@ export const DeviceRoleSelectionScreen: React.FC<DeviceRoleSelectionScreenProps>
   onViewBindingCode,
 }) => {
   const { colors } = useAppTheme();
+  const { t } = useLanguage();
   const styles = React.useMemo(() => getStyles(colors), [colors]);
 
   const handleSelectParent = async () => {
@@ -58,11 +60,11 @@ export const DeviceRoleSelectionScreen: React.FC<DeviceRoleSelectionScreenProps>
             style={styles.brandLogo}
             resizeMode="contain"
           />
-          <Text style={styles.brandSubtitle}>AEPTTAS SHIELD</Text>
+          <Text style={styles.brandSubtitle}>{t('AEPTTAS SHIELD')}</Text>
         </View>
 
         {/* Main Title */}
-        <Text style={styles.title}>Whose device is this?</Text>
+        <Text style={styles.title}>{t('Whose device is this?')}</Text>
 
         {/* Card 1: Mine (Parent) */}
         <TouchableOpacity
@@ -81,11 +83,11 @@ export const DeviceRoleSelectionScreen: React.FC<DeviceRoleSelectionScreenProps>
             </Svg>
           </View>
           <View style={styles.cardHeaderRow}>
-            <Text style={styles.cardTitle}>Mine</Text>
+            <Text style={styles.cardTitle}>{t('Mine')}</Text>
             <Icon name="chevron-right" color={colors.textMuted} size={22} />
           </View>
           <Text style={styles.cardSub}>
-            I will use it to <Text style={styles.boldText}>manage</Text> my child's device
+            {t('I will use it to')} <Text style={styles.boldText}>{t('manage')}</Text> {t("my child's device")}
           </Text>
         </TouchableOpacity>
 
@@ -106,19 +108,19 @@ export const DeviceRoleSelectionScreen: React.FC<DeviceRoleSelectionScreenProps>
             </Svg>
           </View>
           <View style={styles.cardHeaderRow}>
-            <Text style={styles.cardTitle}>My Child's</Text>
+            <Text style={styles.cardTitle}>{t("My Child's")}</Text>
             <Icon name="chevron-right" color={colors.textMuted} size={22} />
           </View>
           <Text style={styles.cardSub}>
-            I want to <Text style={styles.boldText}>supervise</Text> this device
+            {t('I want to')} <Text style={styles.boldText}>{t('supervise')}</Text> {t('this device')}
           </Text>
         </TouchableOpacity>
 
         {/* Bottom Footer Link */}
         <View style={styles.footerLinkContainer}>
-          <Text style={styles.footerText}>Already installed Aepttas Kids? </Text>
+          <Text style={styles.footerText}>{t('Already installed Aepttas Kids?')} </Text>
           <TouchableOpacity onPress={onViewBindingCode}>
-            <Text style={styles.footerLink}>View the binding code</Text>
+            <Text style={styles.footerLink}>{t('View the binding code')}</Text>
           </TouchableOpacity>
         </View>
       </ScrollView>

@@ -11,6 +11,7 @@ import {
 } from 'react-native';
 import Svg, { Rect, Path } from 'react-native-svg';
 import { useAppTheme } from '../contexts/ThemeContext';
+import { useLanguage } from '../contexts/LanguageContext';
 import { Icon } from '../components/Icon';
 import { ParentalRepository } from '../data/parentalRepository';
 import { Storage } from '../utils/storage';
@@ -27,6 +28,7 @@ export const TwoStepBindingScreen: React.FC<TwoStepBindingScreenProps> = ({
   onCheckStatus,
 }) => {
   const { colors } = useAppTheme();
+  const { t } = useLanguage();
   const styles = React.useMemo(() => getStyles(colors), [colors]);
 
   const [code, setCode] = useState(initialCode || '582-914');
@@ -223,7 +225,7 @@ export const TwoStepBindingScreen: React.FC<TwoStepBindingScreenProps> = ({
         <TouchableOpacity style={styles.backBtn} onPress={onBack}>
           <Icon name="arrow-back" color={colors.text} size={22} />
         </TouchableOpacity>
-        <Text style={styles.headerTitleText}>Pair Child Device</Text>
+        <Text style={styles.headerTitleText}>{t('Pair Child Device')}</Text>
         <TouchableOpacity style={styles.moreBtn}>
           <Icon name="more-horiz" color={colors.textMuted} size={24} />
         </TouchableOpacity>
@@ -231,9 +233,9 @@ export const TwoStepBindingScreen: React.FC<TwoStepBindingScreenProps> = ({
 
       <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
         {/* Title */}
-        <Text style={styles.title}>Pair Child Device</Text>
+        <Text style={styles.title}>{t('Pair Child Device')}</Text>
         <Text style={styles.subtitle}>
-          Follow these steps on your child's device to complete the pairing setup.
+          {t("Follow these steps on your child's device to complete the pairing setup.")}
         </Text>
 
         {/* Real-time Status Card */}
@@ -245,7 +247,7 @@ export const TwoStepBindingScreen: React.FC<TwoStepBindingScreenProps> = ({
           />
           <View style={styles.statusTextWrapper}>
             <Text style={[styles.statusTitle, pairingStatus === 'LINKED' && { color: '#10b981' }]}>
-              {pairingStatus === 'LINKED' ? 'DEVICE LINKED!' : 'PAIRING STATUS'}
+              {pairingStatus === 'LINKED' ? t('DEVICE LINKED!') : t('PAIRING STATUS')}
             </Text>
             <Text style={styles.statusSub}>{statusMessage}</Text>
           </View>
@@ -258,7 +260,7 @@ export const TwoStepBindingScreen: React.FC<TwoStepBindingScreenProps> = ({
               <Text style={styles.stepBadgeText}>1</Text>
             </View>
             <Text style={styles.stepHeaderText}>
-              On your child's device, download and install Aepttas Kids
+              {t("On your child's device, download and install Aepttas Kids")}
             </Text>
           </View>
 
@@ -277,7 +279,7 @@ export const TwoStepBindingScreen: React.FC<TwoStepBindingScreenProps> = ({
               <Text style={styles.stepBadgeText}>2</Text>
             </View>
             <Text style={styles.stepHeaderText}>
-              Open Aepttas Kids on child device and enter this 6-digit linking code:
+              {t('Open Aepttas Kids on child device and enter this 6-digit linking code:')}
             </Text>
           </View>
 
@@ -288,18 +290,18 @@ export const TwoStepBindingScreen: React.FC<TwoStepBindingScreenProps> = ({
             ) : (
               <Text style={styles.codeDisplay}>{code}</Text>
             )}
-            <Text style={styles.codeSubtitle}>Code valid for 15 minutes • Pending connection</Text>
+            <Text style={styles.codeSubtitle}>{t('Code valid for 15 minutes • Pending connection')}</Text>
           </View>
         </View>
 
         {/* Action Buttons */}
         <TouchableOpacity style={styles.checkStatusBtn} onPress={handleManualCheckStatus}>
           <Icon name="refresh" color={colors.purpleAccent} size={18} />
-          <Text style={styles.checkStatusText}>Check pairing status manually</Text>
+          <Text style={styles.checkStatusText}>{t('Check pairing status manually')}</Text>
         </TouchableOpacity>
 
         <TouchableOpacity style={styles.regenerateBtn} onPress={handleRegenerateCode}>
-          <Text style={styles.regenerateText}>Generate New Linking Code</Text>
+          <Text style={styles.regenerateText}>{t('Generate New Linking Code')}</Text>
         </TouchableOpacity>
       </ScrollView>
     </View>

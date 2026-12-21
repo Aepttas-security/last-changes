@@ -10,6 +10,7 @@ import {
 } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useAppTheme } from '../contexts/ThemeContext';
+import { useLanguage } from '../contexts/LanguageContext';
 import { colors } from '../styles/theme';
 import { Icon } from '../components/Icon';
 import { LeafmapView, LeafmapBasemap } from '../components/LeafmapView';
@@ -109,6 +110,7 @@ const getNearbyPlaces = (ip: string, city?: string): NearbyPlace[] => {
 
 export const GeoTrackingScreen: React.FC<GeoTrackingScreenProps> = ({ onBack }) => {
   const { colors, mode, toggleTheme } = useAppTheme();
+  const { t } = useLanguage();
   const styles = React.useMemo(() => getStyles(colors), [colors]);
 
   const [requestsList, setRequestsList] = useState<GeoRequest[]>([]);
@@ -425,8 +427,8 @@ export const GeoTrackingScreen: React.FC<GeoTrackingScreenProps> = ({ onBack }) 
           <Icon name="arrow-back" color={colors.text} size={20} />
         </TouchableOpacity>
         <View style={styles.headerTitleContainer}>
-          <Text style={styles.headerTitle}>Live Geo Tracking</Text>
-          <Text style={styles.headerSubtitle}>Real-time GPS & network threat map</Text>
+          <Text style={styles.headerTitle}>{t('Live Geo Tracking')}</Text>
+          <Text style={styles.headerSubtitle}>{t('Real-time GPS & network threat map')}</Text>
         </View>
         <TouchableOpacity
           style={[styles.detectBtn, isDetectingLocation && styles.detectBtnActive]}
@@ -438,7 +440,7 @@ export const GeoTrackingScreen: React.FC<GeoTrackingScreenProps> = ({ onBack }) 
           ) : (
             <View style={styles.detectBtnInner}>
               <Icon name="my-location" color="#fff" size={13} />
-              <Text style={styles.detectBtnText}>Detect Live</Text>
+              <Text style={styles.detectBtnText}>{t('Detect Live')}</Text>
             </View>
           )}
         </TouchableOpacity>
@@ -450,7 +452,7 @@ export const GeoTrackingScreen: React.FC<GeoTrackingScreenProps> = ({ onBack }) 
           <View style={styles.liveStatusTitleRow}>
             <View style={[styles.liveBeaconDot, { backgroundColor: isDetectingLocation ? colors.orangeWarning : colors.cyanAccent }]} />
             <Text style={styles.liveStatusTitle}>
-              {isDetectingLocation ? 'DETECTING LIVE LOCATION...' : userLiveLocation ? 'YOUR LIVE LOCATION' : 'LOCATION TRACKER'}
+              {isDetectingLocation ? t('DETECTING LIVE LOCATION...') : userLiveLocation ? t('YOUR LIVE LOCATION') : t('LOCATION TRACKER')}
             </Text>
           </View>
           {userLiveLocation && (
@@ -489,7 +491,7 @@ export const GeoTrackingScreen: React.FC<GeoTrackingScreenProps> = ({ onBack }) 
                 styles.spoofStatusText,
                 { color: userLiveLocation.isMock ? colors.redDanger : colors.greenSuccess }
               ]}>
-                {userLiveLocation.isMock ? 'Mock GPS Detected' : 'Authentic GPS Fix'}
+                {userLiveLocation.isMock ? t('Mock GPS Detected') : t('Authentic GPS Fix')}
               </Text>
             </View>
           </View>
@@ -593,7 +595,7 @@ export const GeoTrackingScreen: React.FC<GeoTrackingScreenProps> = ({ onBack }) 
                 size={18}
               />
               <Text style={styles.ipText}>
-                {selectedRequest.isUserLiveLocation ? 'Your Live Device' : selectedRequest.ip}
+                {selectedRequest.isUserLiveLocation ? t('Your Live Device') : selectedRequest.ip}
               </Text>
             </View>
 
@@ -642,7 +644,7 @@ export const GeoTrackingScreen: React.FC<GeoTrackingScreenProps> = ({ onBack }) 
 
           <View style={styles.detailsGrid}>
             <View style={styles.gridColumn}>
-              <Text style={styles.detailsLabel}>LOCATION</Text>
+              <Text style={styles.detailsLabel}>{t('LOCATION')}</Text>
               <View style={styles.locationRow}>
                 <Icon name="globe" color={colors.textMuted} size={13} />
                 <Text style={styles.detailsValue}>
@@ -652,7 +654,7 @@ export const GeoTrackingScreen: React.FC<GeoTrackingScreenProps> = ({ onBack }) 
             </View>
             <View style={styles.gridColumn}>
               <Text style={styles.detailsLabel}>
-                {selectedRequest.isUserLiveLocation ? 'NETWORK / PROVIDER' : 'ORGANIZATION'}
+                {selectedRequest.isUserLiveLocation ? t('NETWORK / PROVIDER') : t('ORGANIZATION')}
               </Text>
               <Text style={styles.detailsValue} numberOfLines={1}>
                 {selectedRequest.isp}
@@ -663,7 +665,7 @@ export const GeoTrackingScreen: React.FC<GeoTrackingScreenProps> = ({ onBack }) 
           <View style={[styles.detailsGrid, { marginTop: 12 }]}>
             <View style={styles.gridColumn}>
               <Text style={styles.detailsLabel}>
-                {selectedRequest.isUserLiveLocation ? 'ACCURACY / LATENCY' : 'LATENCY'}
+                {selectedRequest.isUserLiveLocation ? t('ACCURACY / LATENCY') : t('LATENCY')}
               </Text>
               <View style={styles.latencyRow}>
                 <Icon name="speed" color={colors.greenSuccess} size={13} />
@@ -674,7 +676,7 @@ export const GeoTrackingScreen: React.FC<GeoTrackingScreenProps> = ({ onBack }) 
             </View>
             <View style={styles.gridColumn}>
               <Text style={styles.detailsLabel}>
-                {selectedRequest.isUserLiveLocation ? 'SECURITY AUDIT' : 'TIME DETECTED'}
+                {selectedRequest.isUserLiveLocation ? t('SECURITY AUDIT') : t('TIME DETECTED')}
               </Text>
               <View style={styles.timeRow}>
                 <Icon
@@ -684,7 +686,7 @@ export const GeoTrackingScreen: React.FC<GeoTrackingScreenProps> = ({ onBack }) 
                 />
                 <Text style={[styles.detailsValue, selectedRequest.isMock && { color: colors.redDanger }]}>
                   {selectedRequest.isUserLiveLocation
-                    ? (selectedRequest.isMock ? 'Mock GPS Alert' : 'Verified Authentic')
+                    ? (selectedRequest.isMock ? t('Mock GPS Alert') : t('Verified Authentic'))
                     : selectedRequest.timeAgo}
                 </Text>
               </View>
@@ -693,14 +695,14 @@ export const GeoTrackingScreen: React.FC<GeoTrackingScreenProps> = ({ onBack }) 
 
           <View style={[styles.detailsGrid, { marginTop: 12 }]}>
             <View style={styles.gridColumn}>
-              <Text style={styles.detailsLabel}>LATITUDE</Text>
+              <Text style={styles.detailsLabel}>{t('LATITUDE')}</Text>
               <View style={styles.locationRow}>
                 <Icon name="location-on" color={colors.purpleAccent} size={13} />
                 <Text style={styles.detailsValue}>{selectedRequest.latitude}</Text>
               </View>
             </View>
             <View style={styles.gridColumn}>
-              <Text style={styles.detailsLabel}>LONGITUDE</Text>
+              <Text style={styles.detailsLabel}>{t('LONGITUDE')}</Text>
               <View style={styles.locationRow}>
                 <Icon name="location-on" color={colors.purpleAccent} size={13} />
                 <Text style={styles.detailsValue}>{selectedRequest.longitude}</Text>
@@ -757,11 +759,11 @@ export const GeoTrackingScreen: React.FC<GeoTrackingScreenProps> = ({ onBack }) 
               <View style={styles.logTexts}>
                 <View style={styles.logIpRow}>
                   <Text style={[styles.logIp, item.isUserLiveLocation && { color: colors.cyanAccent }]}>
-                    {item.isUserLiveLocation ? 'Your Live Location' : item.ip}
+                    {item.isUserLiveLocation ? t('Your Live Location') : item.ip}
                   </Text>
                   {item.isUserLiveLocation && (
                     <View style={styles.liveTag}>
-                      <Text style={styles.liveTagText}>YOU</Text>
+                      <Text style={styles.liveTagText}>{t('YOU')}</Text>
                     </View>
                   )}
                 </View>

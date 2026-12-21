@@ -59,6 +59,18 @@ class RegisterRequest(BaseModel):
     password_hash: Optional[str] = None
     role: Optional[str] = "PARENT"
 
+
+class ChangePasswordRequest(BaseModel):
+    current_password: str
+    new_password: str
+
+
+class BillingOrderCreateRequest(BaseModel):
+    plan_id: str
+    billing_cycle: str = "monthly"
+    payment_method: str = "card"
+    payment_label: Optional[str] = None
+
 # ============================================
 # 📍 GEOLOCATION SCHEMAS
 # ============================================

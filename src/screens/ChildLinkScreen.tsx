@@ -14,6 +14,7 @@ import {
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import LinearGradient from 'react-native-linear-gradient';
 import { useAppTheme } from '../contexts/ThemeContext';
+import { useLanguage } from '../contexts/LanguageContext';
 import { Icon } from '../components/Icon';
 import { ParentalRepository } from '../data/parentalRepository';
 import { Storage } from '../utils/storage';
@@ -30,6 +31,7 @@ export const ChildLinkScreen: React.FC<ChildLinkScreenProps> = ({
   onLinkSuccess,
 }) => {
   const { colors } = useAppTheme();
+  const { t } = useLanguage();
   const styles = React.useMemo(() => getStyles(colors), [colors]);
 
   const [childName, setChildName] = useState('');
@@ -191,15 +193,15 @@ export const ChildLinkScreen: React.FC<ChildLinkScreenProps> = ({
         <TouchableOpacity style={styles.backButton} onPress={onBack}>
           <Icon name="arrow-back" color={colors.text} size={20} />
         </TouchableOpacity>
-        <Text style={styles.headerTitle}>Link Child Device</Text>
+        <Text style={styles.headerTitle}>{t('Link Child Device')}</Text>
       </View>
 
       <ScrollView contentContainerStyle={styles.scrollContent} keyboardShouldPersistTaps="handled">
         {/* Info Card */}
         <View style={styles.infoCard}>
-          <Text style={styles.infoTitle}>Enter Parent's Linking Code</Text>
+          <Text style={styles.infoTitle}>{t("Enter Parent's Linking Code")}</Text>
           <Text style={styles.infoSub}>
-            Please enter your details and the 6-digit linking code generated on your parent's Parental Control screen to link this device.
+            {t("Please enter your details and the 6-digit linking code generated on your parent's Parental Control screen to link this device.")}
           </Text>
         </View>
 
@@ -210,7 +212,7 @@ export const ChildLinkScreen: React.FC<ChildLinkScreenProps> = ({
             <Icon name="person" color="#64748B" size={20} />
             <TextInput
               style={styles.input}
-              placeholder="Child's Name (e.g. Rohan)"
+              placeholder={t("Child's Name (e.g. Rohan)")}
               placeholderTextColor="#64748B"
               selectionColor="#E50914"
               cursorColor="#0F172A"
@@ -225,7 +227,7 @@ export const ChildLinkScreen: React.FC<ChildLinkScreenProps> = ({
             <Icon name="event" color="#64748B" size={20} />
             <TextInput
               style={styles.input}
-              placeholder="Child's Age (e.g. 10)"
+              placeholder={t("Child's Age (e.g. 10)")}
               placeholderTextColor="#64748B"
               selectionColor="#E50914"
               cursorColor="#0F172A"
@@ -242,7 +244,7 @@ export const ChildLinkScreen: React.FC<ChildLinkScreenProps> = ({
             <Icon name="email" color="#64748B" size={20} />
             <TextInput
               style={styles.input}
-              placeholder="Parent's Email for Verification (e.g. parent@example.com)"
+              placeholder={t("Parent's Email for Verification (e.g. parent@example.com)")}
               placeholderTextColor="#64748B"
               selectionColor="#E50914"
               cursorColor="#0F172A"
@@ -257,7 +259,7 @@ export const ChildLinkScreen: React.FC<ChildLinkScreenProps> = ({
 
         {/* 6-Digit OTP Box Grid (Screen 3A Specification) */}
         <View style={styles.otpSection}>
-          <Text style={styles.otpLabel}>ENTER 6-DIGIT LINKING CODE</Text>
+          <Text style={styles.otpLabel}>{t('ENTER 6-DIGIT LINKING CODE')}</Text>
           <View style={styles.otpGrid}>
             {otpDigits.map((digit, idx) => {
               return (
@@ -308,7 +310,7 @@ export const ChildLinkScreen: React.FC<ChildLinkScreenProps> = ({
             {isLoading ? (
               <ActivityIndicator color="#fff" size="small" />
             ) : (
-              <Text style={styles.btnText}>LINK MY DEVICE</Text>
+              <Text style={styles.btnText}>{t('LINK MY DEVICE')}</Text>
             )}
           </LinearGradient>
         </TouchableOpacity>

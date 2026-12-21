@@ -2,7 +2,8 @@ import React, { useState, useEffect, useCallback, useRef } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { AppState, StatusBar, StyleSheet, View, LogBox, BackHandler, ToastAndroid, Platform, ActivityIndicator, Image } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
-import { ThemeProvider } from './src/contexts/ThemeContext';
+import { ThemeProvider, useAppTheme } from './src/contexts/ThemeContext';
+import { LanguageProvider, useLanguage } from './src/contexts/LanguageContext';
 import { colors } from './src/styles/theme';
 import { Storage } from './src/utils/storage';
 import { ChildDaemon } from './src/services/childDaemon';
@@ -46,12 +47,12 @@ type ScreenName =
   | 'DeviceRoleSelection'
   | 'TwoStepBinding';
 
-import { useAppTheme } from './src/contexts/ThemeContext';
 import { Text, TouchableOpacity } from 'react-native';
 
 interface ErrorBoundaryProps {
   onReset: () => void;
   colors: any;
+  t: (key: string) => string;
   children: React.ReactNode;
 }
 
@@ -76,11 +77,11 @@ class ScreenErrorBoundary extends React.Component<ErrorBoundaryProps, ErrorBound
 
   render() {
     if (this.state.hasError) {
-      const { colors, onReset } = this.props;
+      const { colors, onReset, t } = this.props;
       return (
         <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', padding: 24, backgroundColor: colors?.background || '#090d16' }}>
           <Text style={{ color: '#ef4444', fontSize: 18, fontWeight: 'bold', marginBottom: 8, textAlign: 'center' }}>
-            Screen Notice
+            {t('Something went wrong')}
           </Text>
           <Text style={{ color: colors?.textMuted || '#94a3b8', fontSize: 13, marginBottom: 20, textAlign: 'center', lineHeight: 18 }}>
             {this.state.error?.message || 'An unexpected issue occurred while rendering this module.'}
@@ -92,7 +93,7 @@ class ScreenErrorBoundary extends React.Component<ErrorBoundaryProps, ErrorBound
               onReset();
             }}
           >
-            <Text style={{ color: '#fff', fontWeight: 'bold', fontSize: 14 }}>Return to Dashboard</Text>
+            <Text style={{ color: '#fff', fontWeight: 'bold', fontSize: 14 }}>{t('Return to Dashboard')}</Text>
           </TouchableOpacity>
         </View>
       );
@@ -109,13 +110,14 @@ function AppContent({
   onResetToDashboard: () => void;
 }) {
   const { colors, mode } = useAppTheme();
-  
+  const { t } = useLanguage();
+
   return (
     <SafeAreaProvider>
       <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]} edges={['top', 'left', 'right']}>
         <StatusBar barStyle={mode === 'dark' ? 'light-content' : 'dark-content'} backgroundColor={colors.background} />
         <View style={styles.safeArea}>
-          <ScreenErrorBoundary onReset={onResetToDashboard} colors={colors}>
+          <ScreenErrorBoundary onReset={onResetToDashboard} colors={colors} t={t}>
             {renderScreen()}
           </ScreenErrorBoundary>
         </View>
@@ -124,7 +126,8 @@ function AppContent({
   );
 }
 
-function App() {
+function AppNavigator() {
+  const { t } = useLanguage();
   const [isInitializing, setIsInitializing] = useState(true);
   const [currentScreen, setCurrentScreen] = useState<ScreenName>('DeviceRoleSelection');
   const [screenStack, setScreenStack] = useState<ScreenName[]>(['DeviceRoleSelection']);
@@ -188,14 +191,14 @@ function App() {
       }
       lastBackPressRef.current = now;
       if (Platform.OS === 'android') {
-        ToastAndroid.show('Press back again to exit', ToastAndroid.SHORT);
+        ToastAndroid.show(t('Press back again to exit'), ToastAndroid.SHORT);
       }
       return true;
     };
 
     const backSub = BackHandler.addEventListener('hardwareBackPress', onHardwareBackPress);
     return () => backSub.remove();
-  }, [currentScreen, goBack]);
+  }, [currentScreen, goBack, t]);
 
   useEffect(() => {
     LogBox.ignoreAllLogs();
@@ -481,32 +484,38 @@ function App() {
 
   if (isInitializing) {
     return (
-      <ThemeProvider>
-        <SafeAreaProvider>
-          <View style={{ flex: 1, backgroundColor: '#090d16', justifyContent: 'center', alignItems: 'center' }}>
-            <StatusBar barStyle="light-content" backgroundColor="#090d16" />
-            <Image
-              source={require('./src/assets/app_logo.png')}
-              style={{ width: 100, height: 100, marginBottom: 20 }}
-              resizeMode="contain"
-            />
-            <ActivityIndicator size="large" color="#8b5cf6" />
-          </View>
-        </SafeAreaProvider>
-      </ThemeProvider>
+      <SafeAreaProvider>
+        <View style={{ flex: 1, backgroundColor: '#090d16', justifyContent: 'center', alignItems: 'center' }}>
+          <StatusBar barStyle="light-content" backgroundColor="#090d16" />
+          <Image
+            source={require('./src/assets/app_logo.png')}
+            style={{ width: 100, height: 100, marginBottom: 20 }}
+            resizeMode="contain"
+          />
+          <ActivityIndicator size="large" color="#8b5cf6" />
+        </View>
+      </SafeAreaProvider>
     );
   }
 
   return (
-    <ThemeProvider>
-      <AppContent
-        renderScreen={renderScreen}
-        onResetToDashboard={() => {
-          setCurrentScreen('Dashboard');
-          setScreenStack(['Dashboard']);
-        }}
-      />
-    </ThemeProvider>
+    <AppContent
+      renderScreen={renderScreen}
+      onResetToDashboard={() => {
+        setCurrentScreen('Dashboard');
+        setScreenStack(['Dashboard']);
+      }}
+    />
+  );
+}
+
+function App() {
+  return (
+    <LanguageProvider>
+      <ThemeProvider>
+        <AppNavigator />
+      </ThemeProvider>
+    </LanguageProvider>
   );
 }
 

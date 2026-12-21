@@ -12,6 +12,7 @@ import {
   AppState,
 } from 'react-native';
 import { useAppTheme } from '../contexts/ThemeContext';
+import { useLanguage } from '../contexts/LanguageContext';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Icon } from '../components/Icon';
 import { Storage } from '../utils/storage';
@@ -29,6 +30,7 @@ export const ChildPermissionsScreen: React.FC<ChildPermissionsScreenProps> = ({
   onConfirmPermissions,
 }) => {
   const { colors } = useAppTheme();
+  const { t } = useLanguage();
   const styles = React.useMemo(() => getStyles(colors), [colors]);
 
   const [gpsTracking, setGpsTracking] = useState(false);
@@ -146,13 +148,13 @@ export const ChildPermissionsScreen: React.FC<ChildPermissionsScreenProps> = ({
         <TouchableOpacity style={styles.backButton} onPress={onBack}>
           <Icon name="arrow-back" color={colors.text} size={20} />
         </TouchableOpacity>
-        <Text style={styles.headerTitle}>System Permissions Shield</Text>
+        <Text style={styles.headerTitle}>{t('System Permissions Shield')}</Text>
       </View>
 
       <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
-        <Text style={styles.title}>System Integration Compliance</Text>
+        <Text style={styles.title}>{t('System Integration Compliance')}</Text>
         <Text style={styles.subtitle}>
-          Grant hardware access permissions to allow parent monitoring and protection services.
+          {t('Grant hardware access permissions to allow parent monitoring and protection services.')}
         </Text>
 
         {/* Permission Gate 1: Background GPS Tracking */}
@@ -162,9 +164,9 @@ export const ChildPermissionsScreen: React.FC<ChildPermissionsScreenProps> = ({
               <Icon name="location-on" color="#E50914" size={22} />
             </View>
             <View style={styles.textContainer}>
-              <Text style={styles.permissionTitle}>Background GPS Tracking</Text>
+              <Text style={styles.permissionTitle}>{t('Background GPS Tracking')}</Text>
               <Text style={styles.permissionDesc}>
-                Real-time geolocation telemetry (ACCESS_BACKGROUND_LOCATION) and geofence alerts.
+                {t('Real-time geolocation telemetry (ACCESS_BACKGROUND_LOCATION) and geofence alerts.')}
               </Text>
             </View>
           </View>
@@ -183,9 +185,9 @@ export const ChildPermissionsScreen: React.FC<ChildPermissionsScreenProps> = ({
               <Icon name="assessment" color="#E50914" size={22} />
             </View>
             <View style={styles.textContainer}>
-              <Text style={styles.permissionTitle}>App Usage & Window Metrics</Text>
+              <Text style={styles.permissionTitle}>{t('App Usage & Window Metrics')}</Text>
               <Text style={styles.permissionDesc}>
-                Tracks app statistics, active screen time, and enforces app lockout rules.
+                {t('Tracks app statistics, active screen time, and enforces app lockout rules.')}
               </Text>
               {Platform.OS === 'android' && !usageLogs && (
                 <TouchableOpacity
@@ -193,7 +195,7 @@ export const ChildPermissionsScreen: React.FC<ChildPermissionsScreenProps> = ({
                   style={{ marginTop: 6 }}
                 >
                   <Text style={{ color: colors.cyanAccent, fontSize: 12, fontWeight: '600' }}>
-                    Tap if Android shows "Restricted setting" (Android 13/14)
+                    {t('Tap if Android shows "Restricted setting" (Android 13/14)')}
                   </Text>
                 </TouchableOpacity>
               )}
@@ -218,9 +220,9 @@ export const ChildPermissionsScreen: React.FC<ChildPermissionsScreenProps> = ({
               <Icon name="security" color="#E50914" size={22} />
             </View>
             <View style={styles.textContainer}>
-              <Text style={styles.permissionTitle}>App &amp; Web Protection (Accessibility)</Text>
+              <Text style={styles.permissionTitle}>{t('App & Web Protection (Accessibility)')}</Text>
               <Text style={styles.permissionDesc}>
-                Enforces blocked apps, time limits, and restricted websites without VPN slowdown.
+                {t('Enforces blocked apps, time limits, and restricted websites without VPN slowdown.')}
               </Text>
               <Text
                 style={{
@@ -231,8 +233,8 @@ export const ChildPermissionsScreen: React.FC<ChildPermissionsScreenProps> = ({
                 }}
               >
                 {accessibilityEnabled
-                  ? 'Enabled • Protection Active'
-                  : 'Disabled • Tap to open Accessibility Settings'}
+                  ? t('Enabled • Protection Active')
+                  : t('Disabled • Tap to open Accessibility Settings')}
               </Text>
             </View>
           </View>
@@ -251,7 +253,7 @@ export const ChildPermissionsScreen: React.FC<ChildPermissionsScreenProps> = ({
           disabled={!allPermissionsGranted}
         >
           <Text style={styles.confirmBtnText}>
-            {allPermissionsGranted ? 'GRANT & CONFIRM PERMISSIONS' : 'ENABLE ALL 3 PERMISSIONS TO ENFORCE'}
+            {allPermissionsGranted ? t('GRANT & CONFIRM PERMISSIONS') : t('ENABLE ALL 3 PERMISSIONS TO ENFORCE')}
           </Text>
         </TouchableOpacity>
       </ScrollView>
